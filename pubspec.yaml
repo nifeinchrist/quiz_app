@@ -28,6 +28,12 @@ flutter_launcher_icons:
   ios: true
   image_path: "assets/English Quiz Class App Icon.png"
 
+  web:
+    generate: true
+    image_path: "assets/English Quiz Class App Icon.png"
+    background_color: "#FFFFFF"
+    theme_color: "#FFFFFF"
+
 flutter:
   uses-material-design: true
 
