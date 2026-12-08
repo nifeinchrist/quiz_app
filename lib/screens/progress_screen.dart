@@ -113,12 +113,16 @@ class _ProgressScreenState extends State<ProgressScreen> {
 
   bool _belongsToThisStage(ProgressRecord record) {
     if (_isAdvanced) {
-      return record.section == 'ADVANCED';
+      return record.section == 'ADVANCED' ||
+          record.section.startsWith('Advanced ');
     }
     if (_isKeyStage2) {
       return record.section == 'KS2' || record.section.startsWith('KS2 ');
     }
-    return record.section == 'KS1' || !record.section.startsWith('KS2');
+    return record.section == 'KS1' ||
+        (!record.section.startsWith('KS2') &&
+            record.section != 'ADVANCED' &&
+            !record.section.startsWith('Advanced '));
   }
 
   Widget _buildSummary(List<ProgressRecord> records) {
