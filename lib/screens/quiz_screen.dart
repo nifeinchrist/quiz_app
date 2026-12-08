@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'dart:async';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../api_service.dart';
 import '../models/question.dart';
-import '../config.dart';
 import '../progress_service.dart';
 import 'result_screen.dart';
 import '../app_theme.dart';
@@ -24,9 +22,6 @@ class _QuizScreenState extends State<QuizScreen> {
   bool _isLoading = true;
   String? _errorMessage;
 
-  int _remainingSeconds = AppConfig.timerDurationSeconds;
-  Timer? _timer;
-
   List<Question> _sessionQuestions = [];
   int _currentIndex = 0;
   int _score = 0;
@@ -39,12 +34,6 @@ class _QuizScreenState extends State<QuizScreen> {
   void initState() {
     super.initState();
     _loadQuestions();
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
   }
 
   /// Fetch questions and select a fresh set.
@@ -102,7 +91,7 @@ class _QuizScreenState extends State<QuizScreen> {
   Future<void> _finishQuiz() async {
     final prefs = await SharedPreferences.getInstance();
 
-    final String historyKey = 'seen_${widget.username}';
+    final String historyKey = 'seen_${widget.username}_${widget.keyStage}';
 
     final List<String> existingSeen = prefs.getStringList(historyKey) ?? [];
 
@@ -368,6 +357,7 @@ class _QuizScreenState extends State<QuizScreen> {
                         index: index,
                         optionText: question.options[index],
                         correctIndex: question.correctAnswerIndex,
+                        optionCount: question.options.length,
                       );
                     }),
 
@@ -495,6 +485,7 @@ class _QuizScreenState extends State<QuizScreen> {
     required int index,
     required String optionText,
     required int correctIndex,
+    required int optionCount,
   }) {
     Color borderColor = Colors.grey.shade300;
 
@@ -528,7 +519,10 @@ class _QuizScreenState extends State<QuizScreen> {
       }
     }
 
-    final optionLabels = ['A', 'B', 'C', 'D'];
+    final optionLabels = List.generate(
+      optionCount,
+      (index) => String.fromCharCode(65 + index),
+    );
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12.0),
@@ -595,8 +589,10 @@ class _QuizScreenState extends State<QuizScreen> {
                   ),
                 ),
 
-                // FIXED: replaced "?iconWidget"
-                if (iconWidget != null) iconWidget,
+                if (iconWidget != null) ...[
+                  const SizedBox(width: 12),
+                  iconWidget,
+                ],
               ],
             ),
           ),

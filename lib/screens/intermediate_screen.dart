@@ -29,64 +29,66 @@ class KeyStage2Screen extends StatelessWidget {
         title: const Text('Intermediate'),
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: 24),
-              const Icon(
-                Icons.auto_awesome_rounded,
-                size: 64,
-                color: AppTheme.darkOrange,
-              ),
-              const SizedBox(height: 18),
-              const Text(
-                'Intermediate',
-                textAlign: TextAlign.center,
-                style: TextStyle(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: 24),
+                const Icon(
+                  Icons.auto_awesome_rounded,
+                  size: 64,
                   color: AppTheme.darkOrange,
-                  fontSize: 30,
-                  fontWeight: FontWeight.bold,
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Choose a learning skill, $username!',
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 17, color: Colors.black54),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                'Grades 3 and 4',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: AppTheme.darkOrange,
-                  fontWeight: FontWeight.w600,
+                const SizedBox(height: 18),
+                const Text(
+                  'Intermediate',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: AppTheme.darkOrange,
+                    fontSize: 30,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 32),
-              _buildSubjectButton(
-                context,
-                title: 'Comprehension',
-                icon: Icons.menu_book_rounded,
-              ),
-              _buildSubjectButton(
-                context,
-                title: 'Grammar',
-                icon: Icons.spellcheck_rounded,
-              ),
-              _buildSubjectButton(
-                context,
-                title: 'Listening Skills',
-                icon: Icons.headphones_rounded,
-              ),
-              _buildSubjectButton(
-                context,
-                title: 'My Progress & Awards',
-                icon: Icons.workspace_premium_rounded,
-              ),
-            ],
+                const SizedBox(height: 8),
+                Text(
+                  'Choose a learning skill, $username!',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 17, color: Colors.black54),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Grades 3 and 4',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: AppTheme.darkOrange,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 32),
+                _buildSubjectButton(
+                  context,
+                  title: 'Comprehension',
+                  icon: Icons.menu_book_rounded,
+                ),
+                _buildSubjectButton(
+                  context,
+                  title: 'Grammar',
+                  icon: Icons.spellcheck_rounded,
+                ),
+                _buildSubjectButton(
+                  context,
+                  title: 'Listening Skills',
+                  icon: Icons.headphones_rounded,
+                ),
+                _buildSubjectButton(
+                  context,
+                  title: 'My Progress & Awards',
+                  icon: Icons.workspace_premium_rounded,
+                ),
+              ],
+            ),
           ),
         ),
       ),

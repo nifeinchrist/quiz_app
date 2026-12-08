@@ -9,6 +9,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
 
 import 'package:quiz_app/main.dart';
+import 'package:quiz_app/screens/advanced_screen.dart';
+import 'package:quiz_app/screens/beginner_screen.dart';
+import 'package:quiz_app/screens/intermediate_screen.dart';
 
 void main() {
   testWidgets('Quiz app smoke test', (WidgetTester tester) async {
@@ -24,5 +27,37 @@ void main() {
     expect(find.text('Grades 3 and 4'), findsOneWidget);
     expect(find.text('Advanced'), findsOneWidget);
     expect(find.text('Grades 5 and 6'), findsOneWidget);
+  });
+
+  testWidgets('learning level pages can scroll', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(400, 500);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final pages = [
+      const KeyStage1Screen(username: 'Alex'),
+      const KeyStage2Screen(username: 'Alex'),
+      const AdvancedScreen(username: 'Alex'),
+    ];
+
+    for (final page in pages) {
+      await tester.pumpWidget(MaterialApp(home: page));
+
+      final scrollable = tester.state<ScrollableState>(
+        find.descendant(
+          of: find.byType(SingleChildScrollView),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(scrollable.position.maxScrollExtent, greaterThan(0));
+
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -400),
+      );
+      await tester.pumpAndSettle();
+      expect(scrollable.position.pixels, greaterThan(0));
+    }
   });
 }
