@@ -292,7 +292,7 @@ const ks1ComprehensionPassages = <ComprehensionPassage>[
           'Brighton beach',
           'Whitby beach',
           'Blackpool beach',
-          'Wales beach',
+          'Scarborough beach',
         ],
         answerIndex: 1,
       ),

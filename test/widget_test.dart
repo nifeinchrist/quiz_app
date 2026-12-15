@@ -7,11 +7,13 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:quiz_app/main.dart';
 import 'package:quiz_app/screens/advanced_screen.dart';
 import 'package:quiz_app/screens/beginner_screen.dart';
 import 'package:quiz_app/screens/intermediate_screen.dart';
+import 'package:quiz_app/screens/progress_screen.dart';
 
 void main() {
   testWidgets('Quiz app smoke test', (WidgetTester tester) async {
@@ -22,11 +24,11 @@ void main() {
     await tester.enterText(find.byType(TextFormField), 'Alex');
     await tester.tap(find.text('Beginner'));
 
-    expect(find.text('Grades 1 and 2'), findsOneWidget);
+    expect(find.text('Years 1 and 2'), findsOneWidget);
     expect(find.text('Intermediate'), findsOneWidget);
-    expect(find.text('Grades 3 and 4'), findsOneWidget);
+    expect(find.text('Years 3 and 4'), findsOneWidget);
     expect(find.text('Advanced'), findsOneWidget);
-    expect(find.text('Grades 5 and 6'), findsOneWidget);
+    expect(find.text('Years 5 and 6'), findsOneWidget);
   });
 
   testWidgets('learning level pages can scroll', (WidgetTester tester) async {
@@ -43,6 +45,7 @@ void main() {
 
     for (final page in pages) {
       await tester.pumpWidget(MaterialApp(home: page));
+      expect(find.text('Spelling'), findsOneWidget);
 
       final scrollable = tester.state<ScrollableState>(
         find.descendant(
@@ -59,5 +62,43 @@ void main() {
       await tester.pumpAndSettle();
       expect(scrollable.position.pixels, greaterThan(0));
     }
+  });
+
+  testWidgets('beginner spelling opens the word adventures', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: KeyStage1Screen(username: 'Alex')),
+    );
+
+    await tester.tap(find.text('Spelling'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Choose a word adventure, Alex!'), findsOneWidget);
+    expect(find.text('Little Learners  ·  10 words'), findsOneWidget);
+  });
+
+  testWidgets('progress awards include spelling milestones', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: ProgressScreen(username: 'Alex', keyStage: 'KS1'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final awardsList = find.byWidgetPredicate(
+      (widget) =>
+          widget is ListView && widget.scrollDirection == Axis.horizontal,
+    );
+    await tester.drag(awardsList, const Offset(-1200, 0));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Spelling Starter'), findsOneWidget);
+    expect(find.text('Word Explorer'), findsOneWidget);
+    expect(find.text('Perfect Speller'), findsOneWidget);
   });
 }

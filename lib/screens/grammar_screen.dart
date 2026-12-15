@@ -18,7 +18,7 @@ class GrammarScreen extends StatefulWidget {
     required this.username,
     this.keyStage = 'KS1',
     this.title = 'Beginner Grammar',
-    this.description = 'Select a test for Grades 1 and 2.',
+    this.description = 'Select a test for Years 1 and 2.',
     this.accentColor = _grammarColor,
     this.backgroundColor = const Color(0xFFFFF8E8),
     this.tests = ks1GrammarTests,

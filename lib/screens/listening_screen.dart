@@ -20,7 +20,7 @@ class ListeningScreen extends StatelessWidget {
     this.keyStage = 'KS1',
     this.title = 'Beginner Listening Skills',
     this.description =
-        'Grades 1 and 2: listen carefully, then answer in writing.',
+        'Years 1 and 2: listen carefully, then answer in writing.',
     this.accentColor = _listeningColor,
     this.backgroundColor = const Color(0xFFEFFAF7),
     this.exercises = ks1ListeningExercises,
@@ -142,39 +142,66 @@ class _ListeningExerciseScreenState extends State<ListeningExerciseScreen> {
       (_) => TextEditingController(),
     );
     _voiceSetup = _configureAudio();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _voiceSetup;
+      await _speak(widget.exercise.passage);
+    });
   }
 
   Future<void> _configureAudio() async {
     try {
       await _tts.setLanguage('en-GB');
+      await _tts.setSpeechRate(0.40);
+      await _tts.setVolume(1.0);
+      await _tts.setPitch(1.08);
       final voices = await _tts.getVoices;
       if (voices is List) {
-        final britishVoices = voices
-            .cast<dynamic>()
-            .where(
-              (voice) =>
-                  '${voice['locale']}'.toLowerCase().replaceAll('_', '-') ==
-                  'en-gb',
-            )
-            .toList();
+        final britishVoices = voices.cast<dynamic>().where((voice) {
+          final locale = '${voice['locale']}'.toLowerCase().replaceAll(
+            '_',
+            '-',
+          );
+          return locale == 'en-gb';
+        }).toList();
         if (britishVoices.isNotEmpty) {
-          britishVoices.sort(
+          final femaleVoices = britishVoices
+              .where((voice) => _isFemaleVoice(voice))
+              .toList();
+          final voiceOptions = femaleVoices.isNotEmpty
+              ? femaleVoices
+              : britishVoices;
+          voiceOptions.sort(
             (first, second) =>
                 _voiceQuality(second).compareTo(_voiceQuality(first)),
           );
-          final selectedVoice = britishVoices.first;
+          final selectedVoice = voiceOptions.first;
           await _tts.setVoice({
             'name': selectedVoice['name'],
             'locale': selectedVoice['locale'],
           });
         }
       }
-      await _tts.setSpeechRate(0.40);
-      await _tts.setPitch(1.08);
     } catch (_) {
-      // Keep the platform's British default if voice discovery is unavailable.
       await _tts.setLanguage('en-GB');
     }
+  }
+
+  bool _isFemaleVoice(dynamic voice) {
+    final name = '${voice['name']}'.toLowerCase();
+    const femaleClues = [
+      'female',
+      'woman',
+      'girl',
+      'hazel',
+      'susan',
+      'libby',
+      'amy',
+      'kate',
+      'alice',
+      'emma',
+      'en-gb-x-gba',
+    ];
+    return femaleClues.any(name.contains);
   }
 
   int _voiceQuality(dynamic voice) {
@@ -216,9 +243,6 @@ class _ListeningExerciseScreenState extends State<ListeningExerciseScreen> {
     await _tts.speak(text);
   }
 
-  String _normalise(String value) =>
-      value.toLowerCase().replaceAll(RegExp(r'[^a-z0-9 ]'), '').trim();
-
   Future<void> _submit() async {
     if (_selectedAnswers.any((answer) => answer == null) ||
         _responseControllers.any(
@@ -244,14 +268,6 @@ class _ListeningExerciseScreenState extends State<ListeningExerciseScreen> {
       ),
     );
     if (mounted) setState(() => _submitted = true);
-  }
-
-  bool _matchesResponse(String submitted, String expected) {
-    final submittedWords = _normalise(submitted).split(' ');
-    final expectedWords = _normalise(
-      expected,
-    ).split(' ').where((word) => word.length > 2).toList();
-    return expectedWords.every(submittedWords.contains);
   }
 
   int get _multipleChoiceScore =>
@@ -343,36 +359,17 @@ class _ListeningExerciseScreenState extends State<ListeningExerciseScreen> {
 
   Widget _buildPassageCard(ListeningExercise exercise) {
     return Card(
+      elevation: 2,
       child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              exercise.title,
-              style: TextStyle(
-                color: widget.accentColor,
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 10),
-            const Text(
-              'Listen to the passage',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            IconButton.filled(
-              onPressed: () => _speak(exercise.passage),
-              icon: const Icon(Icons.volume_up_rounded),
-              tooltip: 'Play passage',
-            ),
-            const SizedBox(height: 8),
-            Text(
-              exercise.passage,
-              style: const TextStyle(fontSize: 16, height: 1.45),
-            ),
-          ],
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 28),
+        child: Center(
+          child: IconButton(
+            onPressed: () => _speak(exercise.passage),
+            icon: const Icon(Icons.volume_up_rounded),
+            iconSize: 64,
+            color: widget.accentColor,
+            tooltip: 'Replay passage',
+          ),
         ),
       ),
     );
@@ -461,8 +458,23 @@ class _ListeningExerciseScreenState extends State<ListeningExerciseScreen> {
   }
 
   Widget _buildResponseQuestion(int index, ListeningResponseQuestion question) {
+    final submittedAnswer = _responseControllers[index].text.trim();
+    final isCorrect =
+        _submitted &&
+        ProgressService.scoreWrittenAnswer(submittedAnswer, question.answer) ==
+            1;
+
     return Card(
       margin: const EdgeInsets.only(bottom: 14),
+      color: _submitted
+          ? (isCorrect ? Colors.green.shade50 : Colors.red.shade50)
+          : null,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: _submitted
+            ? BorderSide(color: isCorrect ? Colors.green : Colors.red, width: 2)
+            : BorderSide.none,
+      ),
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
@@ -499,12 +511,57 @@ class _ListeningExerciseScreenState extends State<ListeningExerciseScreen> {
             if (_submitted)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  'Suggested answer: ${question.answer}',
-                  style: const TextStyle(
-                    color: Colors.black87,
-                    fontWeight: FontWeight.bold,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: isCorrect
+                            ? Colors.green.shade100
+                            : Colors.red.shade100,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            isCorrect
+                                ? Icons.check_circle_rounded
+                                : Icons.cancel_rounded,
+                            color: isCorrect ? Colors.green : Colors.red,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            isCorrect ? 'Correct answer' : 'Wrong answer',
+                            style: TextStyle(
+                              color: isCorrect
+                                  ? Colors.green.shade800
+                                  : Colors.red.shade800,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Your answer: $submittedAnswer',
+                      style: const TextStyle(
+                        color: Colors.black87,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Suggested answer: ${question.answer}',
+                      style: const TextStyle(
+                        color: Colors.black87,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ),
               ),
           ],

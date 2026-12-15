@@ -4,10 +4,12 @@ import '../auth_service.dart';
 import '../data/intermediate_comprehension_data.dart';
 import '../data/intermediate_grammar_data.dart';
 import '../data/intermediate_listening_data.dart';
+import '../data/spelling_data.dart';
 import 'comprehension_screen.dart';
 import 'grammar_screen.dart';
 import 'listening_screen.dart';
 import 'progress_screen.dart';
+import 'spelling_screen.dart';
 
 class KeyStage2Screen extends StatelessWidget {
   final String username;
@@ -59,7 +61,7 @@ class KeyStage2Screen extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 const Text(
-                  'Grades 3 and 4',
+                  'Years 3 and 4',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: AppTheme.darkOrange,
@@ -81,6 +83,11 @@ class KeyStage2Screen extends StatelessWidget {
                   context,
                   title: 'Listening Skills',
                   icon: Icons.headphones_rounded,
+                ),
+                _buildSubjectButton(
+                  context,
+                  title: 'Spelling',
+                  icon: Icons.spellcheck_rounded,
                 ),
                 _buildSubjectButton(
                   context,
@@ -124,7 +131,7 @@ class KeyStage2Screen extends StatelessWidget {
                     username: username,
                     sectionTitle: 'KS2 Comprehension',
                     sectionSubtitle:
-                        'Challenge yourself with British texts for Grades 3 and 4.',
+                        'Challenge yourself with British texts for Years 3 and 4.',
                     accentColor: AppTheme.darkOrange,
                     pageColor: AppTheme.veryLightOrange,
                     passages: ks2ComprehensionPassages.take(10).toList(),
@@ -142,7 +149,7 @@ class KeyStage2Screen extends StatelessWidget {
                     keyStage: 'KS2',
                     title: 'Intermediate Grammar',
                     description:
-                        'Choose a 15-question grammar test for Grades 3 and 4.',
+                        'Choose a 15-question grammar test for Years 3 and 4.',
                     accentColor: AppTheme.darkOrange,
                     backgroundColor: AppTheme.veryLightOrange,
                     tests: ks2GrammarTests,
@@ -169,6 +176,22 @@ class KeyStage2Screen extends StatelessWidget {
               );
               return;
             }
+            if (title == 'Spelling') {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => SpellingScreen(
+                    username: username,
+                    keyStage: 'KS2',
+                    title: 'Intermediate Spelling',
+                    accentColor: AppTheme.darkOrange,
+                    backgroundColor: AppTheme.veryLightOrange,
+                    sets: intermediateSpellingSets,
+                  ),
+                ),
+              );
+              return;
+            }
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text('$title activities are coming soon.')),
             );
@@ -179,8 +202,8 @@ class KeyStage2Screen extends StatelessWidget {
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           style: ElevatedButton.styleFrom(
-            backgroundColor: title == 'My Progress & Awards' 
-                ? AppTheme.lemonGreen 
+            backgroundColor: title == 'My Progress & Awards'
+                ? AppTheme.lemonGreen
                 : AppTheme.primaryOrange,
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(

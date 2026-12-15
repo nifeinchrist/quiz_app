@@ -61,10 +61,10 @@ final _advancedGrammarQuestions = <GrammarQuestion>[
     2,
   ),
   _advancedQuestion('Choose the correct spelling for British English.', [
-    'organize',
-    'organise',
     'orginise',
-    'organizee',
+    'organise',
+    'organisee',
+    'organisse',
   ], 1),
   _advancedQuestion('Which sentence uses a colon correctly?', [
     'The museum displayed three objects: a coin, a vase and a map.',

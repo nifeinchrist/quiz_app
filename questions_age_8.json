@@ -209,7 +209,7 @@
     "questionText": "Choose the correct word: 'The wind ___ the leaves off the tree.'",
     "options": ["blue", "blew", "blow", "blown"],
     "correctAnswerIndex": 1,
-    "explanation": "'Blew' is the past tense of blow, while 'blue' is a color.",
+    "explanation": "'Blew' is the past tense of blow, while 'blue' is a colour.",
     "category": "Homophones"
   },
   {
@@ -222,7 +222,7 @@
   },
   {
     "id": "q28",
-    "questionText": "Ben and I are friends. ___ play soccer together.",
+    "questionText": "Ben and I are friends. ___ play football together.",
     "options": ["We", "They", "He", "Us"],
     "correctAnswerIndex": 0,
     "explanation": "'We' is the subject pronoun for Ben and I.",

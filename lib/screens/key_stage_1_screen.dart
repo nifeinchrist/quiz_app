@@ -15,7 +15,7 @@ class KeyStage1Screen extends StatelessWidget {
     return _SubjectSelectionPage(
       title: 'Beginner',
       subtitle: 'Choose a learning skill, $username!',
-      grades: 'Grades 1 and 2',
+      grades: 'Years 1 and 2',
       color: const Color(0xFF176B87),
       subjects: const [
         _SubjectOption(

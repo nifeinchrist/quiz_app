@@ -57,7 +57,7 @@ class KeyStage2Screen extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               const Text(
-                'Grades 3 and 4',
+                'Years 3 and 4',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Color(0xFFE26D5C),
@@ -121,7 +121,7 @@ class KeyStage2Screen extends StatelessWidget {
                     username: username,
                     sectionTitle: 'KS2 Comprehension',
                     sectionSubtitle:
-                        'Challenge yourself with British texts for Grades 3 and 4.',
+                        'Challenge yourself with British texts for Years 3 and 4.',
                     accentColor: const Color(0xFF174A5B),
                     pageColor: const Color(0xFFEAF4F6),
                     passages: ks2ComprehensionPassages.take(10).toList(),
@@ -139,7 +139,7 @@ class KeyStage2Screen extends StatelessWidget {
                     keyStage: 'KS2',
                     title: 'Intermediate Grammar',
                     description:
-                        'Choose a 15-question grammar test for Grades 3 and 4.',
+                        'Choose a 15-question grammar test for Years 3 and 4.',
                     accentColor: const Color(0xFF174A5B),
                     backgroundColor: const Color(0xFFEAF4F6),
                     tests: ks2GrammarTests,

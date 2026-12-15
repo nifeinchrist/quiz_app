@@ -217,7 +217,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 child: _buildKeyStageButton(
                                   keyStage: 'KS1',
                                   label: 'Beginner',
-                                  grades: 'Grades 1 and 2',
+                                  grades: 'Years 1 and 2',
                                   icon: Icons.looks_one_rounded,
                                 ),
                               ),
@@ -226,7 +226,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 child: _buildKeyStageButton(
                                   keyStage: 'KS2',
                                   label: 'Intermediate',
-                                  grades: 'Grades 3 and 4',
+                                  grades: 'Years 3 and 4',
                                   icon: Icons.looks_two_rounded,
                                 ),
                               ),
@@ -236,7 +236,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           _buildKeyStageButton(
                             keyStage: 'ADVANCED',
                             label: 'Advanced',
-                            grades: 'Grades 5 and 6',
+                            grades: 'Years 5 and 6',
                             icon: Icons.looks_3_rounded,
                           ),
 

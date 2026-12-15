@@ -381,8 +381,23 @@ class _PassageQuizScreenState extends State<PassageQuizScreen> {
   }
 
   Widget _buildWrittenQuestion(int index, WrittenQuestion question) {
+    final submittedAnswer = _writtenControllers[index].text.trim();
+    final isCorrect =
+        _submitted &&
+        ProgressService.scoreWrittenAnswer(submittedAnswer, question.answer) ==
+            1;
+
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
+      color: _submitted
+          ? (isCorrect ? Colors.green.shade50 : Colors.red.shade50)
+          : null,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: _submitted
+            ? BorderSide(color: isCorrect ? Colors.green : Colors.red, width: 2)
+            : BorderSide.none,
+      ),
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
@@ -404,9 +419,49 @@ class _PassageQuizScreenState extends State<PassageQuizScreen> {
             ),
             if (_submitted) ...[
               const SizedBox(height: 10),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: isCorrect
+                      ? Colors.green.shade100
+                      : Colors.red.shade100,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      isCorrect
+                          ? Icons.check_circle_rounded
+                          : Icons.cancel_rounded,
+                      color: isCorrect ? Colors.green : Colors.red,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      isCorrect ? 'Correct answer' : 'Wrong answer',
+                      style: TextStyle(
+                        color: isCorrect
+                            ? Colors.green.shade800
+                            : Colors.red.shade800,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Your answer: $submittedAnswer',
+                style: const TextStyle(
+                  color: Colors.black87,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 4),
               Text(
                 'Suggested answer: ${question.answer}',
-                style: TextStyle(
+                style: const TextStyle(
                   color: Colors.black87,
                   fontWeight: FontWeight.w600,
                 ),

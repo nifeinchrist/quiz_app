@@ -131,17 +131,68 @@ class _ProgressScreenState extends State<ProgressScreen> {
         : (records.map((record) => record.percentage).reduce((a, b) => a + b) /
                   records.length)
               .round();
-    return Row(
+    final xp = records.fold<int>(
+      0,
+      (total, record) => total + (record.percentage / 10).ceil(),
+    );
+    final streak = _calculateStreak(records);
+    return Wrap(
+      spacing: 10,
+      runSpacing: 10,
       children: [
-        Expanded(
+        SizedBox(
+          width: (MediaQuery.sizeOf(context).width - 50) / 2,
           child: _stat('Activities', '${records.length}', Icons.school_rounded),
         ),
-        const SizedBox(width: 10),
-        Expanded(
+        SizedBox(
+          width: (MediaQuery.sizeOf(context).width - 50) / 2,
           child: _stat('Average', '$average%', Icons.trending_up_rounded),
+        ),
+        SizedBox(
+          width: (MediaQuery.sizeOf(context).width - 50) / 2,
+          child: _stat('Learning XP', '$xp', Icons.bolt_rounded),
+        ),
+        SizedBox(
+          width: (MediaQuery.sizeOf(context).width - 50) / 2,
+          child: _stat('Day streak', '$streak', Icons.local_fire_department),
         ),
       ],
     );
+  }
+
+  int _calculateStreak(List<ProgressRecord> records) {
+    if (records.isEmpty) return 0;
+
+    final days =
+        records
+            .map(
+              (record) => DateTime(
+                record.completedAt.year,
+                record.completedAt.month,
+                record.completedAt.day,
+              ),
+            )
+            .toSet()
+            .toList()
+          ..sort((a, b) => b.compareTo(a));
+
+    final today = DateTime.now();
+    final currentDay = DateTime(today.year, today.month, today.day);
+    final newest = days.first;
+    if (newest != currentDay &&
+        newest != currentDay.subtract(const Duration(days: 1))) {
+      return 0;
+    }
+
+    var streak = 1;
+    for (var index = 1; index < days.length; index++) {
+      if (days[index - 1].difference(days[index]).inDays == 1) {
+        streak++;
+      } else {
+        break;
+      }
+    }
+    return streak;
   }
 
   Widget _stat(String label, String value, IconData icon) {
@@ -167,6 +218,17 @@ class _ProgressScreenState extends State<ProgressScreen> {
   }
 
   Widget _buildAwards(List<ProgressRecord> records) {
+    final spellingRecords = records
+        .where((record) => record.activity.startsWith('Spelling | '))
+        .toList();
+    final highScoringRecords = records
+        .where((record) => record.percentage >= 90)
+        .length;
+    final streak = _calculateStreak(records);
+    final xp = records.fold<int>(
+      0,
+      (total, record) => total + (record.percentage / 10).ceil(),
+    );
     final awards =
         <({String title, String detail, IconData icon, bool earned})>[
           (
@@ -199,6 +261,66 @@ class _ProgressScreenState extends State<ProgressScreen> {
             icon: Icons.workspace_premium_rounded,
             earned: records.map((record) => record.section).toSet().length >= 3,
           ),
+          (
+            title: 'Spelling Starter',
+            detail: 'Complete a spelling adventure',
+            icon: Icons.hearing_rounded,
+            earned: spellingRecords.isNotEmpty,
+          ),
+          (
+            title: 'Word Explorer',
+            detail: 'Complete three spelling adventures',
+            icon: Icons.explore_rounded,
+            earned: spellingRecords.length >= 3,
+          ),
+          (
+            title: 'Perfect Speller',
+            detail: 'Get every spelling word right',
+            icon: Icons.spellcheck_rounded,
+            earned: spellingRecords.any((record) => record.percentage == 100),
+          ),
+          (
+            title: 'Super Learner',
+            detail: 'Complete five activities',
+            icon: Icons.school_rounded,
+            earned: records.length >= 5,
+          ),
+          (
+            title: 'High Scorer',
+            detail: 'Score 90% or higher in three activities',
+            icon: Icons.trending_up_rounded,
+            earned: highScoringRecords >= 3,
+          ),
+          (
+            title: 'Busy Learner',
+            detail: 'Complete ten activities',
+            icon: Icons.rocket_launch_rounded,
+            earned: records.length >= 10,
+          ),
+          (
+            title: 'Word Champion',
+            detail: 'Complete ten spelling adventures',
+            icon: Icons.emoji_events_rounded,
+            earned: spellingRecords.length >= 10,
+          ),
+          (
+            title: 'Three-Day Streak',
+            detail: 'Learn on three consecutive days',
+            icon: Icons.local_fire_department_rounded,
+            earned: streak >= 3,
+          ),
+          (
+            title: 'Week of Learning',
+            detail: 'Keep a seven-day streak',
+            icon: Icons.calendar_month_rounded,
+            earned: streak >= 7,
+          ),
+          (
+            title: 'XP Collector',
+            detail: 'Earn 100 Learning XP',
+            icon: Icons.bolt_rounded,
+            earned: xp >= 100,
+          ),
         ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -213,7 +335,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
         ),
         const SizedBox(height: 10),
         SizedBox(
-          height: 172,
+          height: 180,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: awards.length,
@@ -243,6 +365,8 @@ class _ProgressScreenState extends State<ProgressScreen> {
                     Text(
                       award.title,
                       textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
@@ -250,13 +374,17 @@ class _ProgressScreenState extends State<ProgressScreen> {
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(
-                      award.detail,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        height: 1.2,
-                        color: Colors.black87,
+                    Expanded(
+                      child: Text(
+                        award.detail,
+                        textAlign: TextAlign.center,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          height: 1.2,
+                          color: Colors.black87,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 5),
@@ -413,14 +541,21 @@ class _ProgressScreenState extends State<ProgressScreen> {
               spacing: 16,
               runSpacing: 6,
               children: [
-                Text(
-                  'MCQ: ${record.multipleChoiceScore}/${record.multipleChoiceTotal}',
-                  style: const TextStyle(fontSize: 14),
-                ),
-                Text(
-                  'Theory: ${record.writtenScore}/${record.writtenTotal}',
-                  style: const TextStyle(fontSize: 14),
-                ),
+                if (record.activity.startsWith('Spelling | '))
+                  Text(
+                    'Spelling: ${record.writtenScore}/${record.writtenTotal}',
+                    style: const TextStyle(fontSize: 14),
+                  )
+                else ...[
+                  Text(
+                    'MCQ: ${record.multipleChoiceScore}/${record.multipleChoiceTotal}',
+                    style: const TextStyle(fontSize: 14),
+                  ),
+                  Text(
+                    'Theory: ${record.writtenScore}/${record.writtenTotal}',
+                    style: const TextStyle(fontSize: 14),
+                  ),
+                ],
                 Text(
                   _date(record.completedAt),
                   style: const TextStyle(fontSize: 14, color: Colors.black54),

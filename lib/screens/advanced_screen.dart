@@ -4,10 +4,12 @@ import '../auth_service.dart';
 import '../data/advanced_comprehension_data.dart';
 import '../data/advanced_grammar_data.dart';
 import '../data/advanced_listening_data.dart';
+import '../data/spelling_data.dart';
 import 'comprehension_screen.dart';
 import 'grammar_screen.dart';
 import 'listening_screen.dart';
 import 'progress_screen.dart';
+import 'spelling_screen.dart';
 
 class AdvancedScreen extends StatelessWidget {
   final String username;
@@ -59,7 +61,7 @@ class AdvancedScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 const Text(
-                  'Grades 5 and 6',
+                  'Years 5 and 6',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Color(0xFF5B4B8A),
@@ -71,6 +73,7 @@ class AdvancedScreen extends StatelessWidget {
                   ('Comprehension', Icons.menu_book_rounded),
                   ('Grammar', Icons.spellcheck_rounded),
                   ('Listening Skills', Icons.headphones_rounded),
+                  ('Spelling', Icons.spellcheck_rounded),
                   ('My Progress & Awards', Icons.workspace_premium_rounded),
                 ])
                   Padding(
@@ -87,7 +90,7 @@ class AdvancedScreen extends StatelessWidget {
                                   username: username,
                                   sectionTitle: 'Advanced Comprehension',
                                   sectionSubtitle:
-                                      'British curriculum reading for Grades 7 and 8: analyse the passage, then answer 10 MCQs and 10 theory questions.',
+                                      'British curriculum reading for Years 5 and 6: analyse the passage, then answer 10 MCQs and 10 theory questions.',
                                   accentColor: const Color(0xFF5B4B8A),
                                   pageColor: const Color(0xFFF3F0FF),
                                   passages: advancedComprehensionPassages
@@ -107,7 +110,7 @@ class AdvancedScreen extends StatelessWidget {
                                   keyStage: 'ADVANCED',
                                   title: 'Advanced Grammar',
                                   description:
-                                      'Choose from 10 tests of 20 British English grammar questions for Grades 7 and 8.',
+                                      'Choose from 10 tests of 20 British English grammar questions for Years 5 and 6.',
                                   accentColor: const Color(0xFF5B4B8A),
                                   backgroundColor: const Color(0xFFF3F0FF),
                                   tests: advancedGrammarTests,
@@ -125,10 +128,26 @@ class AdvancedScreen extends StatelessWidget {
                                   keyStage: 'ADVANCED',
                                   title: 'Advanced Listening Skills',
                                   description:
-                                      'British curriculum listening for Grades 7 and 8: hear each passage, then answer 10 MCQs and 10 theory questions.',
+                                      'British curriculum listening for Years 5 and 6: hear each passage, then answer 10 MCQs and 10 theory questions.',
                                   accentColor: const Color(0xFF5B4B8A),
                                   backgroundColor: const Color(0xFFF3F0FF),
                                   exercises: advancedListeningExercises,
+                                ),
+                              ),
+                            );
+                            return;
+                          }
+                          if (subject.$1 == 'Spelling') {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => SpellingScreen(
+                                  username: username,
+                                  keyStage: 'ADVANCED',
+                                  title: 'Advanced Spelling',
+                                  accentColor: const Color(0xFF5B4B8A),
+                                  backgroundColor: const Color(0xFFF3F0FF),
+                                  sets: advancedSpellingSets,
                                 ),
                               ),
                             );

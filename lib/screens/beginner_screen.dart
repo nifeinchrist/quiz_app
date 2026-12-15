@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import '../app_theme.dart';
 import '../auth_service.dart';
+import '../data/spelling_data.dart';
 import 'comprehension_screen.dart';
 import 'grammar_screen.dart';
 import 'listening_screen.dart';
 import 'progress_screen.dart';
+import 'spelling_screen.dart';
 
 class KeyStage1Screen extends StatelessWidget {
   final String username;
@@ -16,7 +18,7 @@ class KeyStage1Screen extends StatelessWidget {
     return _SubjectSelectionPage(
       title: 'Beginner',
       subtitle: 'Choose a learning skill, $username!',
-      grades: 'Grades 1 and 2',
+      grades: 'Years 1 and 2',
       color: AppTheme.darkOrange,
       subjects: const [
         _SubjectOption(
@@ -24,10 +26,19 @@ class KeyStage1Screen extends StatelessWidget {
           Icons.menu_book_rounded,
           AppTheme.primaryOrange,
         ),
-        _SubjectOption('Grammar', Icons.spellcheck_rounded, AppTheme.primaryOrange),
+        _SubjectOption(
+          'Grammar',
+          Icons.spellcheck_rounded,
+          AppTheme.primaryOrange,
+        ),
         _SubjectOption(
           'Listening Skills',
           Icons.headphones_rounded,
+          AppTheme.primaryOrange,
+        ),
+        _SubjectOption(
+          'Spelling',
+          Icons.spellcheck_rounded,
           AppTheme.primaryOrange,
         ),
         _SubjectOption(
@@ -72,6 +83,23 @@ class KeyStage1Screen extends StatelessWidget {
             context,
             MaterialPageRoute(
               builder: (_) => ListeningScreen(username: username),
+            ),
+          );
+          return;
+        }
+
+        if (subject.title == 'Spelling') {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => SpellingScreen(
+                username: username,
+                keyStage: 'KS1',
+                title: 'Beginner Spelling',
+                accentColor: AppTheme.darkOrange,
+                backgroundColor: AppTheme.veryLightOrange,
+                sets: beginnerSpellingSets,
+              ),
             ),
           );
           return;
