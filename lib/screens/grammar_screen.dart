@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:async';
 import '../data/beginner_grammar_data.dart';
 import '../progress_service.dart';
 
@@ -138,16 +139,55 @@ class GrammarTestScreen extends StatefulWidget {
 class _GrammarTestScreenState extends State<GrammarTestScreen> {
   late final List<int?> _selectedAnswers;
   bool _submitted = false;
+  Timer? _timer;
+  late int _secondsRemaining;
 
   List<GrammarQuestion> get _questions => widget.tests[widget.testNumber - 1];
+
+  int get _timeLimit {
+    final secondsPerQuestion = widget.keyStage == 'KS1'
+        ? 75
+        : widget.keyStage == 'KS2'
+        ? 55
+        : 40;
+    final testCount = widget.tests.length;
+    final progress = testCount <= 1
+        ? 0.0
+        : (widget.testNumber - 1) / (testCount - 1);
+    final baseLimit = _questions.length * secondsPerQuestion;
+    return (baseLimit * (1 - progress * 0.25)).round();
+  }
 
   @override
   void initState() {
     super.initState();
     _selectedAnswers = List<int?>.filled(_questions.length, null);
+    _secondsRemaining = _timeLimit;
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted || _submitted) return;
+      setState(() {
+        if (_secondsRemaining > 0) {
+          _secondsRemaining--;
+        }
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
   }
 
   Future<void> _submit() async {
+    if (_secondsRemaining == 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Time has ended. Restart this test to try again.'),
+        ),
+      );
+      return;
+    }
     if (_selectedAnswers.any((answer) => answer == null)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -176,6 +216,12 @@ class _GrammarTestScreenState extends State<GrammarTestScreen> {
     return _selectedAnswers[index] == _questions[index].answerIndex ? 1 : 0;
   }).fold(0, (total, point) => total + point);
 
+  String get _timeText {
+    final minutes = _secondsRemaining ~/ 60;
+    final seconds = _secondsRemaining % 60;
+    return '$minutes:${seconds.toString().padLeft(2, '0')}';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -196,6 +242,34 @@ class _GrammarTestScreenState extends State<GrammarTestScreen> {
               fontWeight: FontWeight.bold,
             ),
           ),
+          if (!_submitted)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Container(
+                margin: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: _secondsRemaining <= 60
+                      ? Colors.red.shade100
+                      : widget.accentColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  _secondsRemaining == 0
+                      ? 'Time ended'
+                      : 'Time remaining: $_timeText',
+                  style: TextStyle(
+                    color: _secondsRemaining <= 60
+                        ? Colors.red.shade700
+                        : widget.accentColor,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
           const SizedBox(height: 8),
           const Text(
             'Choose the best answer for each question.',

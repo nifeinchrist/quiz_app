@@ -140,6 +140,22 @@ class _ListeningExerciseScreenState extends State<ListeningExerciseScreen> {
   late final List<TextEditingController> _responseControllers;
   bool _submitted = false;
 
+  double get _speechRate {
+    final count = 10;
+    final progress = (widget.exerciseNumber - 1) / (count - 1);
+    return BritishVoiceService.listeningSpeechRate + (progress * 0.15);
+  }
+
+  int get _minimumWrittenWords {
+    final base = widget.keyStage == 'KS1'
+        ? 2
+        : widget.keyStage == 'KS2'
+        ? 4
+        : 6;
+    final progress = (widget.exerciseNumber - 1) / 9;
+    return base + (progress * 2).floor();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -151,9 +167,7 @@ class _ListeningExerciseScreenState extends State<ListeningExerciseScreen> {
       widget.exercise.responseQuestions.length,
       (_) => TextEditingController(),
     );
-    _voiceService.ensureConfigured(
-      speechRate: BritishVoiceService.listeningSpeechRate,
-    );
+    _voiceService.ensureConfigured(speechRate: _speechRate);
     if (!kIsWeb) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         await _speak(widget.exercise.passage);
@@ -171,14 +185,9 @@ class _ListeningExerciseScreenState extends State<ListeningExerciseScreen> {
   }
 
   Future<void> _speak(String text) async {
-    await _voiceService.ensureConfigured(
-      speechRate: BritishVoiceService.listeningSpeechRate,
-    );
+    await _voiceService.ensureConfigured(speechRate: _speechRate);
     if (!mounted) return;
-    await _voiceService.speak(
-      text,
-      speechRate: BritishVoiceService.listeningSpeechRate,
-    );
+    await _voiceService.speak(text, speechRate: _speechRate);
   }
 
   Future<void> _submit() async {
@@ -189,6 +198,24 @@ class _ListeningExerciseScreenState extends State<ListeningExerciseScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please answer every question before submitting.'),
+        ),
+      );
+      return;
+    }
+    final insufficientAnswer = _responseControllers.any((controller) {
+      final wordCount = controller.text
+          .trim()
+          .split(RegExp(r'\s+'))
+          .where((word) => word.isNotEmpty)
+          .length;
+      return wordCount < _minimumWrittenWords;
+    });
+    if (insufficientAnswer) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Later exercises require at least $_minimumWrittenWords words in each written answer.',
+          ),
         ),
       );
       return;

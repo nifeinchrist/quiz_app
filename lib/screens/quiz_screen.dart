@@ -27,6 +27,8 @@ class _QuizScreenState extends State<QuizScreen> {
   int _score = 0;
   int? _selectedAnswerIndex;
   bool _hasAnswered = false;
+  bool _hasUsedMagicWand = false;
+  Set<int> _hiddenAnswerIndexes = {};
 
   final List<int?> _userAnswers = [];
 
@@ -152,12 +154,33 @@ class _QuizScreenState extends State<QuizScreen> {
     });
   }
 
+  void _useMagicWand() {
+    if (_hasAnswered ||
+        _hasUsedMagicWand ||
+        _sessionQuestions[_currentIndex].options.length <= 2) {
+      return;
+    }
+
+    final question = _sessionQuestions[_currentIndex];
+    final incorrectIndexes = List.generate(
+      question.options.length,
+      (index) => index,
+    )..remove(question.correctAnswerIndex);
+    incorrectIndexes.shuffle();
+
+    setState(() {
+      _hiddenAnswerIndexes = incorrectIndexes.take(2).toSet();
+      _hasUsedMagicWand = true;
+    });
+  }
+
   void _nextQuestion() {
     if (_currentIndex < _sessionQuestions.length - 1) {
       setState(() {
         _currentIndex++;
         _selectedAnswerIndex = null;
         _hasAnswered = false;
+        _hiddenAnswerIndexes = {};
       });
     } else {
       _finishQuiz();
@@ -351,8 +374,53 @@ class _QuizScreenState extends State<QuizScreen> {
 
                     const SizedBox(height: 20),
 
+                    if (!_hasAnswered && question.options.length > 2)
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: _hasUsedMagicWand
+                            ? const Chip(
+                                avatar: Icon(
+                                  Icons.auto_awesome_rounded,
+                                  color: AppTheme.darkOrange,
+                                ),
+                                label: Text('Magic wand used!'),
+                                backgroundColor: AppTheme.lightOrange,
+                              )
+                            : OutlinedButton.icon(
+                                key: const ValueKey('magic-wand-button'),
+                                onPressed: _useMagicWand,
+                                icon: const Icon(Icons.auto_fix_high_rounded),
+                                label: const Text('MAGIC WAND'),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: AppTheme.darkOrange,
+                                  side: const BorderSide(
+                                    color: AppTheme.primaryOrange,
+                                  ),
+                                ),
+                              ),
+                      ),
+
+                    if (!_hasAnswered && question.options.length > 2)
+                      const Align(
+                        alignment: Alignment.centerRight,
+                        child: Padding(
+                          padding: EdgeInsets.only(top: 2, bottom: 8),
+                          child: Text(
+                            'Cross out two wrong answers (once per quiz)',
+                            style: TextStyle(
+                              color: AppTheme.darkOrange,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ),
+
                     // Options
                     ...List.generate(question.options.length, (index) {
+                      if (_hiddenAnswerIndexes.contains(index)) {
+                        return const SizedBox.shrink();
+                      }
+
                       return _buildOptionTile(
                         index: index,
                         optionText: question.options[index],
@@ -529,6 +597,7 @@ class _QuizScreenState extends State<QuizScreen> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
+          key: ValueKey('quiz-option-$index'),
           onTap: () => _handleAnswer(index),
           borderRadius: BorderRadius.circular(16),
           child: AnimatedContainer(

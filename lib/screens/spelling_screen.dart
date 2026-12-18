@@ -222,14 +222,25 @@ class _SpellingGameScreenState extends State<_SpellingGameScreen> {
     return 1;
   }
 
-  bool get _canShowHint => widget.keyStage != 'ADVANCED';
+  double get _speechRate {
+    final progress = widget.setCount <= 1
+        ? 0.0
+        : widget.setIndex / (widget.setCount - 1);
+    return BritishVoiceService.spellingSpeechRate + (progress * 0.12);
+  }
+
+  bool get _canShowHint {
+    if (widget.keyStage == 'ADVANCED') return false;
+    final progress = widget.setCount <= 1
+        ? 0.0
+        : widget.setIndex / (widget.setCount - 1);
+    return progress < 0.75;
+  }
 
   @override
   void initState() {
     super.initState();
-    _voiceService.ensureConfigured(
-      speechRate: BritishVoiceService.spellingSpeechRate,
-    );
+    _voiceService.ensureConfigured(speechRate: _speechRate);
   }
 
   @override
@@ -241,9 +252,7 @@ class _SpellingGameScreenState extends State<_SpellingGameScreen> {
 
   Future<void> _speak(String text) async {
     try {
-      await _voiceService.ensureConfigured(
-        speechRate: BritishVoiceService.spellingSpeechRate,
-      );
+      await _voiceService.ensureConfigured(speechRate: _speechRate);
       if (!mounted) return;
       if (!_voiceService.isFemaleVoiceSelected && !_voiceFallbackNoticeShown) {
         _voiceFallbackNoticeShown = true;
@@ -256,10 +265,7 @@ class _SpellingGameScreenState extends State<_SpellingGameScreen> {
           ),
         );
       }
-      await _voiceService.speak(
-        text,
-        speechRate: BritishVoiceService.spellingSpeechRate,
-      );
+      await _voiceService.speak(text, speechRate: _speechRate);
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

@@ -9,6 +9,5 @@ class AppConfig {
   // When set, the app will try to fetch from the URL first, then fall back to the asset.
   static const String? remoteApiUrl = null;
 
-  static String? get questionsAssetPath =>
-      null; // e.g. 'https://yourapi.com/questions'
+  static String? get questionsAssetPath => 'questions_age_8.json';
 }

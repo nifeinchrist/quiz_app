@@ -106,6 +106,8 @@ class ComprehensionScreen extends StatelessWidget {
                   MaterialPageRoute(
                     builder: (_) => PassageQuizScreen(
                       passage: passage,
+                      passageNumber: index + 1,
+                      passageCount: passages.length,
                       username: username,
                       sectionTitle: sectionTitle,
                       accentColor: accentColor,
@@ -124,6 +126,8 @@ class ComprehensionScreen extends StatelessWidget {
 
 class PassageQuizScreen extends StatefulWidget {
   final ComprehensionPassage passage;
+  final int passageNumber;
+  final int passageCount;
   final String username;
   final String sectionTitle;
   final Color accentColor;
@@ -132,6 +136,8 @@ class PassageQuizScreen extends StatefulWidget {
   const PassageQuizScreen({
     super.key,
     required this.passage,
+    required this.passageNumber,
+    required this.passageCount,
     required this.username,
     this.sectionTitle = 'Comprehension',
     this.accentColor = _comprehensionColor,
@@ -146,6 +152,19 @@ class _PassageQuizScreenState extends State<PassageQuizScreen> {
   late final List<TextEditingController> _writtenControllers;
   late final List<int?> _selectedAnswers;
   bool _submitted = false;
+
+  int get _minimumWrittenWords {
+    final base = widget.sectionTitle.contains('Advanced')
+        ? 6
+        : widget.sectionTitle.contains('KS2') ||
+              widget.sectionTitle.contains('Intermediate')
+        ? 4
+        : 2;
+    final progress = widget.passageCount <= 1
+        ? 0.0
+        : (widget.passageNumber - 1) / (widget.passageCount - 1);
+    return base + (progress * 2).floor();
+  }
 
   int get _score => List.generate(
     widget.passage.multipleChoiceQuestions.length,
@@ -197,6 +216,24 @@ class _PassageQuizScreenState extends State<PassageQuizScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please answer all questions before submitting.'),
+        ),
+      );
+      return;
+    }
+    final insufficientAnswer = _writtenControllers.any((controller) {
+      final wordCount = controller.text
+          .trim()
+          .split(RegExp(r'\s+'))
+          .where((word) => word.isNotEmpty)
+          .length;
+      return wordCount < _minimumWrittenWords;
+    });
+    if (insufficientAnswer) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Later passages require at least $_minimumWrittenWords words in each written answer.',
+          ),
         ),
       );
       return;

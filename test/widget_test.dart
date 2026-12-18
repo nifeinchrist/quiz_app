@@ -14,6 +14,7 @@ import 'package:quiz_app/screens/advanced_screen.dart';
 import 'package:quiz_app/screens/beginner_screen.dart';
 import 'package:quiz_app/screens/intermediate_screen.dart';
 import 'package:quiz_app/screens/progress_screen.dart';
+import 'package:quiz_app/screens/quiz_screen.dart';
 
 void main() {
   testWidgets('Quiz app smoke test', (WidgetTester tester) async {
@@ -93,6 +94,36 @@ void main() {
     expect(find.text('Streak'), findsOneWidget);
     expect(find.text('Star power'), findsOneWidget);
     expect(find.text('PLAY WORD'), findsOneWidget);
+  });
+
+  testWidgets('quiz magic wand removes two wrong answers once per quiz', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: QuizScreen(username: 'Alex', keyStage: 'KS1'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Question 1 of 10'), findsOneWidget);
+
+    int visibleOptionCount() => List.generate(
+      8,
+      (index) => find.byKey(ValueKey('quiz-option-$index')),
+    ).where((finder) => finder.evaluate().isNotEmpty).length;
+
+    final visibleBefore = visibleOptionCount();
+    expect(visibleBefore, greaterThan(2));
+
+    await tester.tap(find.byKey(const ValueKey('magic-wand-button')));
+    await tester.pumpAndSettle();
+
+    expect(visibleOptionCount(), visibleBefore - 2);
+    expect(find.text('Magic wand used!'), findsOneWidget);
+    expect(find.byKey(const ValueKey('magic-wand-button')), findsNothing);
   });
 
   testWidgets('progress awards include spelling milestones', (
