@@ -34,6 +34,55 @@ class SpellingScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [accentColor, accentColor.withValues(alpha: 0.72)],
+              ),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'SPELLING QUEST',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.4,
+                        ),
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        'Build your streak and collect star power!',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(width: 8),
+                CircleAvatar(
+                  radius: 26,
+                  backgroundColor: Colors.white,
+                  child: Icon(
+                    Icons.emoji_events_rounded,
+                    color: Colors.amber,
+                    size: 34,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
           Text(
             'Choose a word adventure, $username!',
             style: TextStyle(
@@ -143,6 +192,11 @@ class _SpellingGameScreenState extends State<_SpellingGameScreen> {
   bool _voiceFallbackNoticeShown = false;
   bool _completed = false;
   bool _saving = false;
+  int _hearts = 3;
+  int _streak = 0;
+  int _bestStreak = 0;
+  int _starPoints = 0;
+  bool _hintUsed = false;
 
   String get _word => widget.wordSet.words[_wordIndex];
 
@@ -163,7 +217,7 @@ class _SpellingGameScreenState extends State<_SpellingGameScreen> {
   Future<void> _configureVoice() async {
     await _tts.setLanguage('en-GB');
     await _tts.setSpeechRate(0.40);
-    await _tts.setPitch(1.10);
+    await _tts.setPitch(1.0);
     await _tts.setVolume(1.0);
 
     dynamic voices;
@@ -175,20 +229,21 @@ class _SpellingGameScreenState extends State<_SpellingGameScreen> {
     }
     if (voices is! List) return;
 
-    final englishVoices = voices.whereType<Map>().where((voice) {
+    final britishVoices = voices.whereType<Map>().where((voice) {
       final locale = '${voice['locale']}'.toLowerCase().replaceAll('_', '-');
-      return locale.startsWith('en-');
+      return locale == 'en-gb';
     }).toList();
-    final femaleVoices = englishVoices.where((voice) {
+    final femaleVoices = britishVoices.where((voice) {
       final name = '${voice['name']}'.toLowerCase();
       return _femaleVoiceClues.any(name.contains);
     }).toList();
-    if (femaleVoices.isEmpty) return;
+    final voiceOptions = femaleVoices.isNotEmpty ? femaleVoices : britishVoices;
+    if (voiceOptions.isEmpty) return;
 
-    femaleVoices.sort((first, second) {
+    voiceOptions.sort((first, second) {
       return _voiceQuality(second).compareTo(_voiceQuality(first));
     });
-    final selectedVoice = femaleVoices.first;
+    final selectedVoice = voiceOptions.first;
     try {
       await _tts.setVoice({
         'name': selectedVoice['name'],
@@ -228,8 +283,8 @@ class _SpellingGameScreenState extends State<_SpellingGameScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              'A female English voice is not available on this device. '
-              'Using its default English voice.',
+              'A British female voice is not available on this device. '
+              'Using the best available English voice.',
             ),
           ),
         );
@@ -244,7 +299,8 @@ class _SpellingGameScreenState extends State<_SpellingGameScreen> {
     }
   }
 
-  Future<void> _playWord() => _speak(_word);
+  Future<void> _playWord() =>
+      _speak('Listen carefully. The word is $_word. Again, $_word.');
 
   Future<void> _checkAnswer() async {
     if (_checked || _completed) return;
@@ -257,8 +313,16 @@ class _SpellingGameScreenState extends State<_SpellingGameScreen> {
     }
 
     if (answer == _word.toLowerCase()) {
+      final streakAfterAnswer = _streak + 1;
+      final streakBonus = streakAfterAnswer > 5
+          ? 8
+          : (streakAfterAnswer - 1) * 2;
+      final earnedStars = _hintUsed ? 5 : 10 + streakBonus;
       setState(() {
         _score++;
+        _streak = streakAfterAnswer;
+        if (_streak > _bestStreak) _bestStreak = _streak;
+        _starPoints += earnedStars;
         _checked = true;
         _correct = true;
       });
@@ -268,21 +332,26 @@ class _SpellingGameScreenState extends State<_SpellingGameScreen> {
 
     setState(() {
       _wrongAttempts++;
+      if (_hearts > 0) _hearts--;
+      _streak = 0;
       _hintVisible = false;
-      if (_wrongAttempts >= _attemptLimit) {
+      if (_wrongAttempts >= _attemptLimit || _hearts == 0) {
         _checked = true;
         _correct = false;
       }
     });
     if (_checked) {
-      await _speak('Good try. The word is $_word.');
+      await _speak('Good try. Listen carefully. The word is $_word.');
     } else {
       await _speak('Good try. Listen once more and have another go.');
     }
   }
 
   void _showHint() {
-    setState(() => _hintVisible = true);
+    setState(() {
+      _hintVisible = true;
+      _hintUsed = true;
+    });
   }
 
   Future<void> _advance() async {
@@ -293,6 +362,7 @@ class _SpellingGameScreenState extends State<_SpellingGameScreen> {
         _checked = false;
         _correct = false;
         _hintVisible = false;
+        _hintUsed = false;
         _answerController.clear();
       });
       await _playWord();
@@ -311,7 +381,7 @@ class _SpellingGameScreenState extends State<_SpellingGameScreen> {
           activity: 'Spelling | ${widget.wordSet.title}',
           multipleChoiceScore: 0,
           multipleChoiceTotal: 0,
-          writtenScore: _score,
+          writtenScore: _score.toDouble(),
           writtenTotal: widget.wordSet.words.length,
           completedAt: DateTime.now(),
         ),
@@ -328,6 +398,24 @@ class _SpellingGameScreenState extends State<_SpellingGameScreen> {
     setState(() {
       _saving = false;
       _completed = true;
+    });
+  }
+
+  void _restartAdventure() {
+    setState(() {
+      _wordIndex = 0;
+      _score = 0;
+      _wrongAttempts = 0;
+      _checked = false;
+      _correct = false;
+      _hintVisible = false;
+      _hintUsed = false;
+      _hearts = 3;
+      _streak = 0;
+      _bestStreak = 0;
+      _starPoints = 0;
+      _completed = false;
+      _answerController.clear();
     });
   }
 
@@ -361,10 +449,18 @@ class _SpellingGameScreenState extends State<_SpellingGameScreen> {
                       ),
                     ),
                   ),
-                  const Icon(Icons.star_rounded, color: Colors.amber),
-                  Text(
-                    ' $_score points',
-                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ...List.generate(
+                    3,
+                    (index) => Padding(
+                      padding: const EdgeInsets.only(left: 2),
+                      child: Icon(
+                        index < _hearts
+                            ? Icons.favorite_rounded
+                            : Icons.favorite_border_rounded,
+                        color: Colors.redAccent,
+                        size: 20,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -375,6 +471,28 @@ class _SpellingGameScreenState extends State<_SpellingGameScreen> {
                 borderRadius: BorderRadius.circular(8),
                 color: widget.accentColor,
                 backgroundColor: widget.accentColor.withValues(alpha: 0.15),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildGameStat(
+                      icon: Icons.whatshot_rounded,
+                      iconColor: Colors.orange,
+                      label: 'Streak',
+                      value: '$_streak',
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _buildGameStat(
+                      icon: Icons.star_rounded,
+                      iconColor: Colors.amber.shade700,
+                      label: 'Star power',
+                      value: '$_starPoints',
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 28),
               Card(
@@ -489,6 +607,45 @@ class _SpellingGameScreenState extends State<_SpellingGameScreen> {
     );
   }
 
+  Widget _buildGameStat({
+    required IconData icon,
+    required Color iconColor,
+    required String label,
+    required String value,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: widget.accentColor.withValues(alpha: 0.14)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, color: iconColor, size: 22),
+          const SizedBox(width: 6),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: const TextStyle(fontSize: 11, color: Colors.black54),
+              ),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildFeedback() {
     final color = _checked
         ? _correct
@@ -497,17 +654,41 @@ class _SpellingGameScreenState extends State<_SpellingGameScreen> {
         : Colors.deepOrange.shade800;
     final message = _checked
         ? _correct
-              ? 'Brilliant spelling! You earned a point.'
+              ? _hintUsed
+                    ? 'Great recovery! You unlocked 5 star points.'
+                    : 'Brilliant spelling! Your streak is $_streak.'
               : 'Good try! The correct spelling is “$_word”.'
         : 'Not quite yet. Listen again and try once more.';
     return Padding(
       padding: const EdgeInsets.only(top: 14),
-      child: Text(
-        message,
-        style: TextStyle(
-          color: color,
-          fontSize: 16,
-          fontWeight: FontWeight.bold,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 350),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: color.withValues(alpha: 0.35)),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              _checked && _correct
+                  ? Icons.celebration_rounded
+                  : Icons.lightbulb_outline_rounded,
+              color: color,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                message,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -515,21 +696,58 @@ class _SpellingGameScreenState extends State<_SpellingGameScreen> {
 
   Widget _buildResult() {
     final perfectScore = _score == widget.wordSet.words.length;
+    final earnedTitle = perfectScore
+        ? 'Perfect Speller!'
+        : _score >= widget.wordSet.words.length * 0.7
+        ? 'Word Quest Champion!'
+        : 'Word Quest Complete!';
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
-            Icon(
-              perfectScore
-                  ? Icons.emoji_events_rounded
-                  : Icons.auto_awesome_rounded,
-              color: Colors.amber.shade700,
-              size: 62,
+            Stack(
+              alignment: Alignment.center,
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  width: 100,
+                  height: 100,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.amber.withValues(alpha: 0.18),
+                  ),
+                ),
+                Icon(
+                  perfectScore
+                      ? Icons.emoji_events_rounded
+                      : Icons.auto_awesome_rounded,
+                  color: Colors.amber.shade700,
+                  size: 62,
+                ),
+                const Positioned(
+                  right: 2,
+                  top: 4,
+                  child: Icon(
+                    Icons.star_rounded,
+                    color: Colors.deepOrange,
+                    size: 22,
+                  ),
+                ),
+                const Positioned(
+                  left: 4,
+                  bottom: 8,
+                  child: Icon(
+                    Icons.star_rounded,
+                    color: Colors.purple,
+                    size: 18,
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 12),
             Text(
-              perfectScore ? 'Amazing work!' : 'Word adventure complete!',
+              earnedTitle,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: widget.accentColor,
@@ -543,11 +761,52 @@ class _SpellingGameScreenState extends State<_SpellingGameScreen> {
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 18),
             ),
+            const SizedBox(height: 10),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                Chip(
+                  avatar: const Icon(
+                    Icons.whatshot_rounded,
+                    color: Colors.orange,
+                    size: 18,
+                  ),
+                  label: Text('Best streak: $_bestStreak'),
+                ),
+                Chip(
+                  avatar: const Icon(
+                    Icons.star_rounded,
+                    color: Colors.amber,
+                    size: 18,
+                  ),
+                  label: Text('$_starPoints star power'),
+                ),
+              ],
+            ),
             const SizedBox(height: 16),
-            OutlinedButton.icon(
-              onPressed: () => Navigator.pop(context),
-              icon: const Icon(Icons.arrow_back_rounded),
-              label: const Text('CHOOSE ANOTHER ADVENTURE'),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _restartAdventure,
+                    icon: const Icon(Icons.refresh_rounded),
+                    label: const Text('PLAY AGAIN'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: () => Navigator.pop(context),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: widget.accentColor,
+                    ),
+                    icon: const Icon(Icons.map_rounded),
+                    label: const Text('QUEST MAP'),
+                  ),
+                ),
+              ],
             ),
           ],
         ),

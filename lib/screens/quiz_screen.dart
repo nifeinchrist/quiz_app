@@ -109,7 +109,7 @@ class _QuizScreenState extends State<QuizScreen> {
         activity: 'English Quiz',
         multipleChoiceScore: _score,
         multipleChoiceTotal: _sessionQuestions.length,
-        writtenScore: 0,
+        writtenScore: 0.0,
         writtenTotal: 0,
         completedAt: DateTime.now(),
       ),

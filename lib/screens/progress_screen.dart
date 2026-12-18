@@ -552,7 +552,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                     style: const TextStyle(fontSize: 14),
                   ),
                   Text(
-                    'Theory: ${record.writtenScore}/${record.writtenTotal}',
+                    'Theory: ${record.writtenScore == record.writtenScore.roundToDouble() ? record.writtenScore.toStringAsFixed(0) : record.writtenScore.toStringAsFixed(1)}/${record.writtenTotal}',
                     style: const TextStyle(fontSize: 14),
                   ),
                 ],

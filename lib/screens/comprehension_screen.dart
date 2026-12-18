@@ -146,13 +146,13 @@ class _PassageQuizScreenState extends State<PassageQuizScreen> {
         : 0,
   ).fold(0, (total, point) => total + point);
 
-  int get _writtenScore => List.generate(
+  double get _writtenScore => List.generate(
     widget.passage.writtenQuestions.length,
     (index) => ProgressService.scoreWrittenAnswer(
       _writtenControllers[index].text,
       widget.passage.writtenQuestions[index].answer,
     ),
-  ).fold(0, (total, point) => total + point);
+  ).fold(0.0, (total, point) => total + point);
 
   @override
   void initState() {
@@ -382,20 +382,30 @@ class _PassageQuizScreenState extends State<PassageQuizScreen> {
 
   Widget _buildWrittenQuestion(int index, WrittenQuestion question) {
     final submittedAnswer = _writtenControllers[index].text.trim();
-    final isCorrect =
-        _submitted &&
-        ProgressService.scoreWrittenAnswer(submittedAnswer, question.answer) ==
-            1;
+    final mark = _submitted
+        ? ProgressService.scoreWrittenAnswer(submittedAnswer, question.answer)
+        : 0.0;
+    final isCorrect = mark == 1.0;
+    final isPartial = mark == 0.5;
+    final resultColor = isCorrect
+        ? Colors.green
+        : isPartial
+        ? Colors.orange
+        : Colors.red;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       color: _submitted
-          ? (isCorrect ? Colors.green.shade50 : Colors.red.shade50)
+          ? (isCorrect
+                ? Colors.green.shade50
+                : isPartial
+                ? Colors.orange.shade50
+                : Colors.red.shade50)
           : null,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: _submitted
-            ? BorderSide(color: isCorrect ? Colors.green : Colors.red, width: 2)
+            ? BorderSide(color: resultColor, width: 2)
             : BorderSide.none,
       ),
       child: Padding(
@@ -425,6 +435,8 @@ class _PassageQuizScreenState extends State<PassageQuizScreen> {
                 decoration: BoxDecoration(
                   color: isCorrect
                       ? Colors.green.shade100
+                      : isPartial
+                      ? Colors.orange.shade100
                       : Colors.red.shade100,
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -433,15 +445,23 @@ class _PassageQuizScreenState extends State<PassageQuizScreen> {
                     Icon(
                       isCorrect
                           ? Icons.check_circle_rounded
+                          : isPartial
+                          ? Icons.star_half_rounded
                           : Icons.cancel_rounded,
-                      color: isCorrect ? Colors.green : Colors.red,
+                      color: resultColor,
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      isCorrect ? 'Correct answer' : 'Wrong answer',
+                      isCorrect
+                          ? 'Correct answer'
+                          : isPartial
+                          ? 'Half mark'
+                          : 'Wrong answer',
                       style: TextStyle(
                         color: isCorrect
                             ? Colors.green.shade800
+                            : isPartial
+                            ? Colors.orange.shade900
                             : Colors.red.shade800,
                         fontWeight: FontWeight.bold,
                         fontSize: 16,

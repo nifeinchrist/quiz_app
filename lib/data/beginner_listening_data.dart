@@ -393,7 +393,7 @@ const ks1ListeningResponseQuestions = <String, List<ListeningResponseQuestion>>{
     ),
     ListeningResponseQuestion(
       question: 'What happened after the bus arrived?',
-      answer: 'Ruby sat beside the window and waved to her dad',
+      answer: 'Ruby waved to her dad',
     ),
   ],
   'A Picnic in the Park': [

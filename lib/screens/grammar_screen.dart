@@ -154,7 +154,7 @@ class _GrammarTestScreenState extends State<GrammarTestScreen> {
         activity: '${widget.title} Test ${widget.testNumber}',
         multipleChoiceScore: _score,
         multipleChoiceTotal: _questions.length,
-        writtenScore: 0,
+        writtenScore: 0.0,
         writtenTotal: 0,
         completedAt: DateTime.now(),
       ),

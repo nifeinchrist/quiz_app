@@ -78,6 +78,23 @@ void main() {
     expect(find.text('Little Learners  ·  10 words'), findsOneWidget);
   });
 
+  testWidgets('spelling adventure shows game rewards', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: KeyStage1Screen(username: 'Alex')),
+    );
+
+    await tester.tap(find.text('Spelling'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Little Learners  ·  10 words'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Streak'), findsOneWidget);
+    expect(find.text('Star power'), findsOneWidget);
+    expect(find.text('PLAY WORD'), findsOneWidget);
+  });
+
   testWidgets('progress awards include spelling milestones', (
     WidgetTester tester,
   ) async {
