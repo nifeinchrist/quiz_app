@@ -4,6 +4,15 @@ import '../progress_service.dart';
 
 const _grammarColor = Color(0xFFE09F3E);
 
+String _difficultyLabel(int index, int count) {
+  if (count <= 1) return 'Easy';
+  final progress = index / (count - 1);
+  if (progress < 0.25) return 'Easy';
+  if (progress < 0.5) return 'Getting harder';
+  if (progress < 0.75) return 'Hard';
+  return 'Challenge';
+}
+
 class GrammarScreen extends StatefulWidget {
   final String username;
   final String keyStage;
@@ -57,6 +66,7 @@ class _GrammarScreenState extends State<GrammarScreen> {
           const SizedBox(height: 20),
           ...List.generate(widget.tests.length, (index) {
             final testNumber = index + 1;
+            final difficulty = _difficultyLabel(index, widget.tests.length);
             return Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: SizedBox(
@@ -78,7 +88,7 @@ class _GrammarScreenState extends State<GrammarScreen> {
                   ),
                   icon: const Icon(Icons.quiz_rounded),
                   label: Text(
-                    'Test $testNumber',
+                    'Test $testNumber  ·  $difficulty',
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,

@@ -55,7 +55,7 @@ class AdvancedScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Coming soon, $username!',
+                  'Choose a learning skill, $username!',
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 17, color: Colors.black54),
                 ),

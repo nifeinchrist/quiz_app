@@ -75,7 +75,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Choose a word adventure, Alex!'), findsOneWidget);
-    expect(find.text('Little Learners  ·  10 words'), findsOneWidget);
+    expect(find.text('Little Learners  ·  10 words  ·  Easy'), findsOneWidget);
   });
 
   testWidgets('spelling adventure shows game rewards', (
@@ -87,7 +87,7 @@ void main() {
 
     await tester.tap(find.text('Spelling'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Little Learners  ·  10 words'));
+    await tester.tap(find.text('Little Learners  ·  10 words  ·  Easy'));
     await tester.pumpAndSettle();
 
     expect(find.text('Streak'), findsOneWidget);

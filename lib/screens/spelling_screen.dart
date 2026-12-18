@@ -1,8 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 
 import '../data/spelling_data.dart';
 import '../progress_service.dart';
+import '../services/british_voice_service.dart';
+
+String _difficultyLabel(int index, int count) {
+  if (count <= 1) return 'Easy';
+  final progress = index / (count - 1);
+  if (progress < 0.25) return 'Easy';
+  if (progress < 0.5) return 'Getting harder';
+  if (progress < 0.75) return 'Hard';
+  return 'Challenge';
+}
 
 class SpellingScreen extends StatelessWidget {
   final String username;
@@ -97,8 +106,11 @@ class SpellingScreen extends StatelessWidget {
             style: TextStyle(fontSize: 16, color: Colors.black54),
           ),
           const SizedBox(height: 20),
-          ...sets.map(
-            (set) => Padding(
+          ...sets.asMap().entries.map((entry) {
+            final setIndex = entry.key;
+            final set = entry.value;
+            final difficulty = _difficultyLabel(setIndex, sets.length);
+            return Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: SizedBox(
                 height: 68,
@@ -113,12 +125,14 @@ class SpellingScreen extends StatelessWidget {
                         accentColor: accentColor,
                         backgroundColor: backgroundColor,
                         wordSet: set,
+                        setIndex: setIndex,
+                        setCount: sets.length,
                       ),
                     ),
                   ),
                   icon: const Icon(Icons.auto_awesome_rounded),
                   label: Text(
-                    '${set.title}  ·  ${set.words.length} words',
+                    '${set.title}  ·  ${set.words.length} words  ·  $difficulty',
                     style: const TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.bold,
@@ -133,8 +147,8 @@ class SpellingScreen extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
-          ),
+            );
+          }),
         ],
       ),
     );
@@ -148,6 +162,8 @@ class _SpellingGameScreen extends StatefulWidget {
   final Color accentColor;
   final Color backgroundColor;
   final SpellingWordSet wordSet;
+  final int setIndex;
+  final int setCount;
 
   const _SpellingGameScreen({
     required this.username,
@@ -156,6 +172,8 @@ class _SpellingGameScreen extends StatefulWidget {
     required this.accentColor,
     required this.backgroundColor,
     required this.wordSet,
+    required this.setIndex,
+    required this.setCount,
   });
 
   @override
@@ -163,24 +181,8 @@ class _SpellingGameScreen extends StatefulWidget {
 }
 
 class _SpellingGameScreenState extends State<_SpellingGameScreen> {
-  static const _femaleVoiceClues = [
-    'female',
-    'woman',
-    'girl',
-    'hazel',
-    'susan',
-    'libby',
-    'amy',
-    'kate',
-    'alice',
-    'emma',
-    'samantha',
-    'en-gb-x-gba',
-  ];
-
-  final FlutterTts _tts = FlutterTts();
+  final BritishVoiceService _voiceService = BritishVoiceService();
   final TextEditingController _answerController = TextEditingController();
-  late final Future<void> _voiceSetup;
 
   int _wordIndex = 0;
   int _score = 0;
@@ -188,7 +190,6 @@ class _SpellingGameScreenState extends State<_SpellingGameScreen> {
   bool _checked = false;
   bool _correct = false;
   bool _hintVisible = false;
-  bool _femaleVoiceSelected = false;
   bool _voiceFallbackNoticeShown = false;
   bool _completed = false;
   bool _saving = false;
@@ -201,8 +202,23 @@ class _SpellingGameScreenState extends State<_SpellingGameScreen> {
   String get _word => widget.wordSet.words[_wordIndex];
 
   int get _attemptLimit {
-    if (widget.keyStage == 'KS1') return 3;
-    if (widget.keyStage == 'KS2') return 2;
+    final baseAttempts = widget.keyStage == 'KS1'
+        ? 3
+        : widget.keyStage == 'KS2'
+        ? 2
+        : 1;
+    final progress = widget.setCount <= 1
+        ? 0.0
+        : widget.setIndex / (widget.setCount - 1);
+    if (baseAttempts == 3) {
+      if (progress >= 0.75) return 1;
+      if (progress >= 0.45) return 2;
+      return 3;
+    }
+    if (baseAttempts == 2) {
+      if (progress >= 0.75) return 1;
+      return 2;
+    }
     return 1;
   }
 
@@ -211,86 +227,39 @@ class _SpellingGameScreenState extends State<_SpellingGameScreen> {
   @override
   void initState() {
     super.initState();
-    _voiceSetup = _configureVoice();
-  }
-
-  Future<void> _configureVoice() async {
-    await _tts.setLanguage('en-GB');
-    await _tts.setSpeechRate(0.40);
-    await _tts.setPitch(1.0);
-    await _tts.setVolume(1.0);
-
-    dynamic voices;
-    try {
-      voices = await _tts.getVoices;
-    } catch (error) {
-      debugPrint('Could not inspect available text-to-speech voices: $error');
-      return;
-    }
-    if (voices is! List) return;
-
-    final britishVoices = voices.whereType<Map>().where((voice) {
-      final locale = '${voice['locale']}'.toLowerCase().replaceAll('_', '-');
-      return locale == 'en-gb';
-    }).toList();
-    final femaleVoices = britishVoices.where((voice) {
-      final name = '${voice['name']}'.toLowerCase();
-      return _femaleVoiceClues.any(name.contains);
-    }).toList();
-    final voiceOptions = femaleVoices.isNotEmpty ? femaleVoices : britishVoices;
-    if (voiceOptions.isEmpty) return;
-
-    voiceOptions.sort((first, second) {
-      return _voiceQuality(second).compareTo(_voiceQuality(first));
-    });
-    final selectedVoice = voiceOptions.first;
-    try {
-      await _tts.setVoice({
-        'name': selectedVoice['name'],
-        'locale': selectedVoice['locale'],
-      });
-      _femaleVoiceSelected = true;
-    } catch (error) {
-      debugPrint('Could not select the female English voice: $error');
-    }
-  }
-
-  int _voiceQuality(Map voice) {
-    final name = '${voice['name']}'.toLowerCase();
-    var quality = 0;
-    if ('${voice['locale']}'.toLowerCase().replaceAll('_', '-') == 'en-gb') {
-      quality += 100;
-    }
-    if (name.contains('neural') || name.contains('premium')) quality += 30;
-    if (name.contains('network')) quality += 20;
-    if (name.contains('local')) quality += 10;
-    if (name.contains('compact')) quality -= 10;
-    return quality;
+    _voiceService.ensureConfigured(
+      speechRate: BritishVoiceService.spellingSpeechRate,
+    );
   }
 
   @override
   void dispose() {
-    _tts.stop();
+    _voiceService.dispose();
     _answerController.dispose();
     super.dispose();
   }
 
   Future<void> _speak(String text) async {
     try {
-      await _voiceSetup;
-      if (!_femaleVoiceSelected && mounted && !_voiceFallbackNoticeShown) {
+      await _voiceService.ensureConfigured(
+        speechRate: BritishVoiceService.spellingSpeechRate,
+      );
+      if (!mounted) return;
+      if (!_voiceService.isFemaleVoiceSelected && !_voiceFallbackNoticeShown) {
         _voiceFallbackNoticeShown = true;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              'A British female voice is not available on this device. '
-              'Using the best available English voice.',
+              'A British female voice is not installed on this device. '
+              'Using the best available British voice.',
             ),
           ),
         );
       }
-      await _tts.stop();
-      await _tts.speak(text);
+      await _voiceService.speak(
+        text,
+        speechRate: BritishVoiceService.spellingSpeechRate,
+      );
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -300,7 +269,7 @@ class _SpellingGameScreenState extends State<_SpellingGameScreen> {
   }
 
   Future<void> _playWord() =>
-      _speak('Listen carefully. The word is $_word. Again, $_word.');
+      _speak('Listen carefully... The word is $_word... Again, $_word.');
 
   Future<void> _checkAnswer() async {
     if (_checked || _completed) return;
@@ -340,6 +309,10 @@ class _SpellingGameScreenState extends State<_SpellingGameScreen> {
         _correct = false;
       }
     });
+    if (_hearts == 0) {
+      await _saveResult();
+      return;
+    }
     if (_checked) {
       await _speak('Good try. Listen carefully. The word is $_word.');
     } else {

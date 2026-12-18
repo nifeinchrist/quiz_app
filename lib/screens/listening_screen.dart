@@ -1,9 +1,19 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 import '../data/beginner_listening_data.dart';
 import '../progress_service.dart';
+import '../services/british_voice_service.dart';
 
 const _listeningColor = Color(0xFF2A9D8F);
+
+String _difficultyLabel(int index, int count) {
+  if (count <= 1) return 'Easy';
+  final progress = index / (count - 1);
+  if (progress < 0.25) return 'Easy';
+  if (progress < 0.5) return 'Getting harder';
+  if (progress < 0.75) return 'Hard';
+  return 'Challenge';
+}
 
 class ListeningScreen extends StatelessWidget {
   final String username;
@@ -54,6 +64,7 @@ class ListeningScreen extends StatelessWidget {
           const SizedBox(height: 20),
           ...List.generate(exercises.length, (index) {
             final exerciseNumber = index + 1;
+            final difficulty = _difficultyLabel(index, exercises.length);
             return Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: SizedBox(
@@ -75,7 +86,7 @@ class ListeningScreen extends StatelessWidget {
                   ),
                   icon: const Icon(Icons.headphones_rounded),
                   label: Text(
-                    'Exercise $exerciseNumber',
+                    'Exercise $exerciseNumber  ·  $difficulty',
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -124,10 +135,9 @@ class ListeningExerciseScreen extends StatefulWidget {
 }
 
 class _ListeningExerciseScreenState extends State<ListeningExerciseScreen> {
-  final FlutterTts _tts = FlutterTts();
+  final BritishVoiceService _voiceService = BritishVoiceService();
   late final List<int?> _selectedAnswers;
   late final List<TextEditingController> _responseControllers;
-  late final Future<void> _voiceSetup;
   bool _submitted = false;
 
   @override
@@ -141,96 +151,19 @@ class _ListeningExerciseScreenState extends State<ListeningExerciseScreen> {
       widget.exercise.responseQuestions.length,
       (_) => TextEditingController(),
     );
-    _voiceSetup = _configureAudio();
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await _voiceSetup;
-      await _speak(widget.exercise.passage);
-    });
-  }
-
-  Future<void> _configureAudio() async {
-    try {
-      await _tts.setLanguage('en-GB');
-      await _tts.setSpeechRate(0.40);
-      await _tts.setVolume(1.0);
-      await _tts.setPitch(1.08);
-      final voices = await _tts.getVoices;
-      if (voices is List) {
-        final britishVoices = voices.cast<dynamic>().where((voice) {
-          final locale = '${voice['locale']}'.toLowerCase().replaceAll(
-            '_',
-            '-',
-          );
-          return locale == 'en-gb';
-        }).toList();
-        if (britishVoices.isNotEmpty) {
-          final femaleVoices = britishVoices
-              .where((voice) => _isFemaleVoice(voice))
-              .toList();
-          final voiceOptions = femaleVoices.isNotEmpty
-              ? femaleVoices
-              : britishVoices;
-          voiceOptions.sort(
-            (first, second) =>
-                _voiceQuality(second).compareTo(_voiceQuality(first)),
-          );
-          final selectedVoice = voiceOptions.first;
-          await _tts.setVoice({
-            'name': selectedVoice['name'],
-            'locale': selectedVoice['locale'],
-          });
-        }
-      }
-    } catch (_) {
-      await _tts.setLanguage('en-GB');
+    _voiceService.ensureConfigured(
+      speechRate: BritishVoiceService.listeningSpeechRate,
+    );
+    if (!kIsWeb) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        await _speak(widget.exercise.passage);
+      });
     }
-  }
-
-  bool _isFemaleVoice(dynamic voice) {
-    final name = '${voice['name']}'.toLowerCase();
-    const femaleClues = [
-      'female',
-      'woman',
-      'girl',
-      'hazel',
-      'susan',
-      'libby',
-      'amy',
-      'kate',
-      'alice',
-      'emma',
-      'en-gb-x-gba',
-    ];
-    return femaleClues.any(name.contains);
-  }
-
-  int _voiceQuality(dynamic voice) {
-    final name = '${voice['name']}'.toLowerCase();
-    var quality = 0;
-    const femaleClues = [
-      'female',
-      'woman',
-      'girl',
-      'hazel',
-      'susan',
-      'libby',
-      'amy',
-      'kate',
-      'alice',
-      'emma',
-      'en-gb-x-gba',
-    ];
-    if (femaleClues.any(name.contains)) quality += 100;
-    if (name.contains('neural') || name.contains('premium')) quality += 30;
-    if (name.contains('network')) quality += 20;
-    if (name.contains('local')) quality += 10;
-    if (name.contains('compact')) quality -= 10;
-    return quality;
   }
 
   @override
   void dispose() {
-    _tts.stop();
+    _voiceService.dispose();
     for (final controller in _responseControllers) {
       controller.dispose();
     }
@@ -238,9 +171,14 @@ class _ListeningExerciseScreenState extends State<ListeningExerciseScreen> {
   }
 
   Future<void> _speak(String text) async {
-    await _voiceSetup;
-    await _tts.stop();
-    await _tts.speak(text);
+    await _voiceService.ensureConfigured(
+      speechRate: BritishVoiceService.listeningSpeechRate,
+    );
+    if (!mounted) return;
+    await _voiceService.speak(
+      text,
+      speechRate: BritishVoiceService.listeningSpeechRate,
+    );
   }
 
   Future<void> _submit() async {
@@ -317,10 +255,10 @@ class _ListeningExerciseScreenState extends State<ListeningExerciseScreen> {
             return _buildQuestion(index, exercise.questions[index]);
           }),
           const SizedBox(height: 14),
-          const Text(
+          Text(
             'Written questions',
             style: TextStyle(
-              color: _listeningColor,
+              color: widget.accentColor,
               fontSize: 22,
               fontWeight: FontWeight.bold,
             ),

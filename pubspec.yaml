@@ -14,6 +14,7 @@ dependencies:
   http: ^1.2.0
   shared_preferences: ^2.2.0
   flutter_tts: ^4.2.3
+  audioplayers: ^6.1.0
   cupertino_icons: ^1.0.8
 
 dev_dependencies:
@@ -39,3 +40,4 @@ flutter:
 
   assets:
     - questions_age_8.json
+    - assets/audio/

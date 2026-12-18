@@ -4,6 +4,15 @@ import '../progress_service.dart';
 
 const _comprehensionColor = Color(0xFFE76F51);
 
+String _difficultyLabel(int index, int count) {
+  if (count <= 1) return 'Easy';
+  final progress = index / (count - 1);
+  if (progress < 0.25) return 'Easy';
+  if (progress < 0.5) return 'Getting harder';
+  if (progress < 0.75) return 'Hard';
+  return 'Challenge';
+}
+
 IconData _passageIcon(String title) {
   if (title.contains('Garden')) return Icons.local_florist_rounded;
   if (title.contains('Library')) return Icons.local_library_rounded;
@@ -69,6 +78,7 @@ class ComprehensionScreen extends StatelessWidget {
           const SizedBox(height: 20),
           ...List.generate(passages.length, (index) {
             final passage = passages[index];
+            final difficulty = _difficultyLabel(index, passages.length);
             return Card(
               margin: const EdgeInsets.only(bottom: 14),
               elevation: 2,
@@ -87,8 +97,8 @@ class ComprehensionScreen extends StatelessWidget {
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 subtitle: Text(
-                  '${passage.multipleChoiceQuestions.length} multiple-choice + '
-                  '${passage.writtenQuestions.length} theory questions',
+                  '$difficulty  ·  ${passage.multipleChoiceQuestions.length} multiple-choice + '
+                  '${passage.writtenQuestions.length} theory',
                 ),
                 trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 18),
                 onTap: () => Navigator.push(
