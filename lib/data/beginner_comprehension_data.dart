@@ -35,7 +35,7 @@ const ks1ComprehensionPassages = <ComprehensionPassage>[
   ComprehensionPassage(
     title: 'The School Garden',
     text:
-        'On Monday, Class 2 visited the school garden. Mrs Patel showed the children a row of tiny carrot plants. The children pulled out weeds and watered the soil. Ben found a red ladybird resting on a leaf. Before going back inside, everyone picked a ripe strawberry to share. The class decided to visit the garden again on Friday.',
+        'On Monday, Class 2 visited the school garden. Mrs Patel showed the children a row of tiny carrot plants. The children pulled out weeds and watered the soil. Ben found a red ladybird resting on a leaf. Before going back inside, everyone picked a ripe strawberry to share. The class decided to visit the garden again on Friday.\n\nLooking after a garden takes patience, but every small action helps the plants grow stronger.',
     multipleChoiceQuestions: [
       MultipleChoiceQuestion(
         question: 'Who showed the children the garden?',
@@ -95,7 +95,7 @@ const ks1ComprehensionPassages = <ComprehensionPassage>[
   ComprehensionPassage(
     title: 'A Visit to the Library',
     text:
-        'Amira walked to the library with her grandad after school. She returned two books and chose a new book about space. The librarian, Mr Jones, helped her find a quiet seat by the window. Amira read about the Moon, then drew a picture of an astronaut in her notebook. Before leaving, she borrowed the book for one week.',
+        'Amira walked to the library with her grandad after school. She returned two books and chose a new book about space. The librarian, Mr Jones, helped her find a quiet seat by the window. Amira read about the Moon, then drew a picture of an astronaut in her notebook. Before leaving, she borrowed the book for one week.\n\nThe library visit also shows how books can help people discover new places and ideas.',
     multipleChoiceQuestions: [
       MultipleChoiceQuestion(
         question: 'Who went with Amira?',
@@ -149,7 +149,7 @@ const ks1ComprehensionPassages = <ComprehensionPassage>[
   ComprehensionPassage(
     title: 'Life in the Pond',
     text:
-        'A small pond sits behind the village hall. In spring, frogs lay eggs in the water. Soon, tiny tadpoles swim between the pond weeds. A dragonfly rests on a tall reed while water boatmen skim across the surface. The pond is home to many creatures, so children look carefully and never throw rubbish into it.',
+        'A small pond sits behind the village hall. In spring, frogs lay eggs in the water. Soon, tiny tadpoles swim between the pond weeds. A dragonfly rests on a tall reed while water boatmen skim across the surface. The pond is home to many creatures, so children look carefully and never throw rubbish into it.\n\nKeeping the pond clean gives every creature a safe home and helps it stay healthy.',
     multipleChoiceQuestions: [
       MultipleChoiceQuestion(
         question: 'Where is the pond?',
@@ -209,7 +209,7 @@ const ks1ComprehensionPassages = <ComprehensionPassage>[
   ComprehensionPassage(
     title: 'The Recycling Team',
     text:
-        'Every Thursday, the eco team checks the bins at Oak Tree Primary School. They sort paper, plastic and tins into the correct containers. Today, Leo noticed that a clean yoghurt pot was in the general waste bin. He moved it to the plastic bin. The team made a poster reminding everyone to reduce, reuse and recycle.',
+        'Every Thursday, the eco team checks the bins at Oak Tree Primary School. They sort paper, plastic and tins into the correct containers. Today, Leo noticed that a clean yoghurt pot was in the general waste bin. He moved it to the plastic bin. The team made a poster reminding everyone to reduce, reuse and recycle.\n\nSmall recycling choices become habits when everyone in a school works together.',
     multipleChoiceQuestions: [
       MultipleChoiceQuestion(
         question: 'When does the eco team check the bins?',
@@ -284,7 +284,7 @@ const ks1ComprehensionPassages = <ComprehensionPassage>[
   ComprehensionPassage(
     title: 'A Windy Day at the Seaside',
     text:
-        'On Saturday, the Harris family visited Whitby beach. A strong wind blew across the sand, so Dad held the picnic blanket down with four stones. Mia built a castle with a moat while Sam searched for smooth shells. They watched fishing boats return to the harbour. Before going home, the family put every wrapper in a bin and brushed the sand from their shoes.',
+        'On Saturday, the Harris family visited Whitby beach. A strong wind blew across the sand, so Dad held the picnic blanket down with four stones. Mia built a castle with a moat while Sam searched for smooth shells. They watched fishing boats return to the harbour. Before going home, the family put every wrapper in a bin and brushed the sand from their shoes.\n\nThe family enjoyed their day by being careful, helping one another and leaving the beach clean.',
     multipleChoiceQuestions: [
       MultipleChoiceQuestion(
         question: 'Which beach did the family visit?',
@@ -353,7 +353,7 @@ const ks1ComprehensionPassages = <ComprehensionPassage>[
   ComprehensionPassage(
     title: 'The Lost Duckling',
     text:
-        'Ella was walking beside the river when she heard a soft peep. A tiny duckling was hiding under a bush. It could not see its mother. Ella stayed still and called a park keeper. The keeper listened for the mother duck. Soon, a loud quack came from the reeds. The duckling waddled towards the sound and was safely reunited with its family.',
+        'Ella was walking beside the river when she heard a soft peep. A tiny duckling was hiding under a bush. It could not see its mother. Ella stayed still and called a park keeper. The keeper listened for the mother duck. Soon, a loud quack came from the reeds. The duckling waddled towards the sound and was safely reunited with its family.\n\nElla showed that staying calm and asking for help can make a difficult situation safer.',
     multipleChoiceQuestions: [
       MultipleChoiceQuestion(
         question: 'Where was Ella walking?',
@@ -418,7 +418,7 @@ const ks1ComprehensionPassages = <ComprehensionPassage>[
   ComprehensionPassage(
     title: 'The Weather Station',
     text:
-        'Class 1 made a weather station in the playground. A rain gauge measured the rain, and a windsock showed which way the wind blew. The children checked the instruments each morning. On Tuesday, the sky was cloudy but no rain fell. The windsock pointed towards the football field. The class recorded their findings on a chart.',
+        'Class 1 made a weather station in the playground. A rain gauge measured the rain, and a windsock showed which way the wind blew. The children checked the instruments each morning. On Tuesday, the sky was cloudy but no rain fell. The windsock pointed towards the football field. The class recorded their findings on a chart.\n\nRecording the weather regularly helps us see patterns and prepare for changes outside.\n\nRegular weather records helped the class notice changes and understand the conditions around them.',
     multipleChoiceQuestions: [
       MultipleChoiceQuestion(
         question: 'Where did Class 1 make the weather station?',
@@ -482,7 +482,7 @@ const ks1ComprehensionPassages = <ComprehensionPassage>[
   ComprehensionPassage(
     title: 'The Little Seed',
     text:
-        'Nia planted a sunflower seed in a small pot. She covered it with soil and placed the pot on a sunny windowsill. Each morning, she gave it a little water. After a week, a green shoot pushed through the soil. Nia measured it every Friday. She hoped it would grow tall enough to see over the garden fence.',
+        'Nia planted a sunflower seed in a small pot. She covered it with soil and placed the pot on a sunny windowsill. Each morning, she gave it a little water. After a week, a green shoot pushed through the soil. Nia measured it every Friday. She hoped it would grow tall enough to see over the garden fence.\n\nCaring for the seed every day taught Nia that plants need time as well as sunshine and water.\n\nBy checking the plant every Friday, Nia could see how much it had changed.',
     multipleChoiceQuestions: [
       MultipleChoiceQuestion(
         question: 'What did Nia plant?',
@@ -552,7 +552,7 @@ const ks1ComprehensionPassages = <ComprehensionPassage>[
   ComprehensionPassage(
     title: 'The Village Fair',
     text:
-        'The village fair opened on a bright Saturday morning. There were colourful bunting, a cake stall and a ring-toss game. Yusuf helped his aunt sell lemonade. At midday, a brass band played near the village green. Yusuf used his pocket money to buy a warm cheese pasty. Before he left, he thanked his aunt and helped carry the empty boxes.',
+        'The village fair opened on a bright Saturday morning. There were colourful bunting, a cake stall and a ring-toss game. Yusuf helped his aunt sell lemonade. At midday, a brass band played near the village green. Yusuf used his pocket money to buy a warm cheese pasty. Before he left, he thanked his aunt and helped carry the empty boxes.\n\nHelping at a community event is a good way to meet people and make the day run smoothly.\n\nWorking together helped the people at the fair feel part of their community.',
     multipleChoiceQuestions: [
       MultipleChoiceQuestion(
         question: 'When did the village fair open?',
@@ -611,7 +611,7 @@ const ks1ComprehensionPassages = <ComprehensionPassage>[
   ComprehensionPassage(
     title: 'The Night Sky',
     text:
-        'Mum and Arun stood in the garden after dinner to look at the night sky. The Moon was bright and nearly round. Arun spotted three stars that made a triangle. A bat flew quietly above the apple tree. Mum explained that stars are very far away, even though they look like tiny points of light. They went inside when the air became cold.',
+        'Mum and Arun stood in the garden after dinner to look at the night sky. The Moon was bright and nearly round. Arun spotted three stars that made a triangle. A bat flew quietly above the apple tree. Mum explained that stars are very far away, even though they look like tiny points of light. They went inside when the air became cold.\n\nThe children kept watching the night sky and wondered what else they might discover beyond Earth.\n\nLooking at the stars can make us curious about the world beyond Earth.',
     multipleChoiceQuestions: [
       MultipleChoiceQuestion(
         question: 'When did Mum and Arun look at the sky?',
