@@ -40,4 +40,5 @@ flutter:
 
   assets:
     - questions_age_8.json
+    - assets/English Quiz Class App Icon.png
     - assets/audio/

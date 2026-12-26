@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data/beginner_comprehension_data.dart';
 import '../progress_service.dart';
+import '../widgets/quest_list_components.dart';
 
 const _comprehensionColor = Color(0xFFE76F51);
 
@@ -57,68 +58,72 @@ class ComprehensionScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: accentColor,
         foregroundColor: Colors.white,
-        title: Text(sectionTitle),
+        elevation: 0,
+        title: Text(
+          sectionTitle,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          Text(
-            'Choose a passage, $username',
-            style: TextStyle(
-              color: accentColor,
-              fontSize: 26,
-              fontWeight: FontWeight.bold,
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              accentColor.withValues(alpha: 0.12),
+              pageColor,
+              pageColor,
+            ],
+          ),
+        ),
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            QuestHeroBanner(
+              accentColor: accentColor,
+              eyebrow: 'Reading Quest',
+              title: 'Choose a story, $username!',
+              subtitle: sectionSubtitle,
+              badgeIcon: Icons.menu_book_rounded,
+              pills: const [
+                QuestHeroPill(icon: Icons.quiz_rounded, label: 'MCQ + Theory'),
+                QuestHeroPill(icon: Icons.star_rounded, label: 'Earn Stars'),
+              ],
             ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            sectionSubtitle,
-            style: const TextStyle(fontSize: 16, color: Colors.black54),
-          ),
-          const SizedBox(height: 20),
-          ...List.generate(passages.length, (index) {
-            final passage = passages[index];
-            final difficulty = _difficultyLabel(index, passages.length);
-            return Card(
-              margin: const EdgeInsets.only(bottom: 14),
-              elevation: 2,
-              child: ListTile(
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 18,
-                  vertical: 10,
-                ),
-                leading: CircleAvatar(
-                  backgroundColor: accentColor,
-                  foregroundColor: Colors.white,
-                  child: Icon(_passageIcon(passage.title)),
-                ),
-                title: Text(
-                  passage.title,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                subtitle: Text(
-                  '$difficulty  ·  ${passage.multipleChoiceQuestions.length} multiple-choice + '
-                  '${passage.writtenQuestions.length} theory',
-                ),
-                trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 18),
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => PassageQuizScreen(
-                      passage: passage,
-                      passageNumber: index + 1,
-                      passageCount: passages.length,
-                      username: username,
-                      sectionTitle: sectionTitle,
-                      accentColor: accentColor,
-                      pageColor: pageColor,
+            const SizedBox(height: 18),
+            ...List.generate(passages.length, (index) {
+              final passage = passages[index];
+              final difficulty = _difficultyLabel(index, passages.length);
+              final diffColor = questDifficultyColor(index, passages.length);
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: QuestSessionCard(
+                  accentColor: accentColor,
+                  difficultyColor: diffColor,
+                  difficultyLabel: difficulty,
+                  leadingIcon: _passageIcon(passage.title),
+                  title: passage.title,
+                  metaText:
+                      '${passage.multipleChoiceQuestions.length} MCQ + ${passage.writtenQuestions.length} theory',
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => PassageQuizScreen(
+                        passage: passage,
+                        passageNumber: index + 1,
+                        passageCount: passages.length,
+                        username: username,
+                        sectionTitle: sectionTitle,
+                        accentColor: accentColor,
+                        pageColor: pageColor,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            );
-          }),
-        ],
+              );
+            }),
+          ],
+        ),
       ),
     );
   }
@@ -263,101 +268,176 @@ class _PassageQuizScreenState extends State<PassageQuizScreen> {
       appBar: AppBar(
         backgroundColor: widget.accentColor,
         foregroundColor: Colors.white,
-        title: Text('${widget.sectionTitle} | ${passage.title}'),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          _buildPassageCard(passage),
-          const SizedBox(height: 20),
-          Text(
-            'Multiple-choice questions',
-            style: TextStyle(
-              color: widget.accentColor,
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 10),
-          ...List.generate(
-            passage.multipleChoiceQuestions.length,
-            (index) => _buildMultipleChoiceQuestion(
-              index,
-              passage.multipleChoiceQuestions[index],
-            ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            'Written questions',
-            style: TextStyle(
-              color: widget.accentColor,
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 10),
-          ...List.generate(
-            passage.writtenQuestions.length,
-            (index) =>
-                _buildWrittenQuestion(index, passage.writtenQuestions[index]),
-          ),
-          const SizedBox(height: 12),
-          if (!_submitted)
-            SizedBox(
-              height: 54,
-              child: ElevatedButton.icon(
-                onPressed: _submit,
-                icon: const Icon(Icons.check_circle_outline_rounded),
-                label: const Text(
-                  'SUBMIT ANSWERS',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+        elevation: 0,
+        title: Text(
+          passage.title,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
                 ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: widget.accentColor,
-                  foregroundColor: Colors.white,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.22),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  '${_selectedAnswers.where((a) => a != null).length}/${passage.multipleChoiceQuestions.length}',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                  ),
                 ),
               ),
-            )
-          else
-            _buildResult(),
-          const SizedBox(height: 24),
+            ),
+          ),
         ],
+      ),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              widget.accentColor.withValues(alpha: 0.12),
+              widget.pageColor,
+              widget.pageColor,
+            ],
+          ),
+        ),
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            _buildPassageCard(passage),
+            const SizedBox(height: 20),
+            Text(
+              'Multiple-choice questions',
+              style: TextStyle(
+                color: widget.accentColor,
+                fontSize: 20,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            const SizedBox(height: 10),
+            ...List.generate(
+              passage.multipleChoiceQuestions.length,
+              (index) => _buildMultipleChoiceQuestion(
+                index,
+                passage.multipleChoiceQuestions[index],
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              'Written questions',
+              style: TextStyle(
+                color: widget.accentColor,
+                fontSize: 20,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            const SizedBox(height: 10),
+            ...List.generate(
+              passage.writtenQuestions.length,
+              (index) =>
+                  _buildWrittenQuestion(index, passage.writtenQuestions[index]),
+            ),
+            const SizedBox(height: 14),
+            if (!_submitted)
+              SizedBox(
+                height: 56,
+                child: ElevatedButton.icon(
+                  onPressed: _submit,
+                  icon: const Icon(Icons.check_circle_rounded),
+                  label: const Text(
+                    'SUBMIT ANSWERS',
+                    style: TextStyle(
+                      fontSize: 16.5,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: widget.accentColor,
+                    foregroundColor: Colors.white,
+                    elevation: 4,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                  ),
+                ),
+              )
+            else
+              _buildResult(),
+            const SizedBox(height: 24),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildPassageCard(ComprehensionPassage passage) {
-    return Card(
-      elevation: 2,
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: widget.accentColor.withValues(alpha: 0.22),
+          width: 1.5,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: widget.accentColor.withValues(alpha: 0.12),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
       child: Padding(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(
-                  _passageIcon(passage.title),
-                  color: widget.accentColor,
-                  size: 30,
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    color: widget.accentColor.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Icon(
+                    _passageIcon(passage.title),
+                    color: widget.accentColor,
+                    size: 26,
+                  ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     passage.title,
                     style: TextStyle(
                       color: widget.accentColor,
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 21,
+                      fontWeight: FontWeight.w900,
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             Text(
               passage.text,
-              style: const TextStyle(fontSize: 17, height: 1.5),
+              style: const TextStyle(
+                fontSize: 16.5,
+                height: 1.58,
+                color: Color(0xFF2B2B2B),
+              ),
             ),
           ],
         ),
@@ -546,41 +626,91 @@ class _PassageQuizScreenState extends State<PassageQuizScreen> {
     final total = mcqTotal + writtenTotal;
     final score = _score + _writtenScore;
     final percentage = (score / total * 100).round();
+    final stars = percentage == 100
+        ? 3
+        : percentage >= 70
+        ? 2
+        : score > 0
+        ? 1
+        : 0;
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: const Color(0xFF263238),
-        border: Border.all(color: const Color(0xFF90A4AE), width: 2),
-        borderRadius: BorderRadius.circular(16),
+        color: Colors.white,
+        border: Border.all(color: widget.accentColor, width: 2),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: widget.accentColor.withValues(alpha: 0.14),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
       child: Column(
         children: [
-          Icon(Icons.emoji_events_rounded, color: Colors.amber, size: 52),
-          SizedBox(height: 8),
-          Text(
-            'Passage Result',
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
+          Container(
+            width: 82,
+            height: 82,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.amber.withValues(alpha: 0.18),
+            ),
+            child: Icon(
+              Icons.emoji_events_rounded,
+              color: Colors.amber.shade700,
+              size: 50,
             ),
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(
+              3,
+              (i) => Icon(
+                i < stars ? Icons.star_rounded : Icons.star_border_rounded,
+                color: i < stars ? Colors.amber.shade600 : Colors.grey.shade300,
+                size: i == 1 ? 36 : 28,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            percentage >= 70 ? 'Brilliant Reading!' : 'Passage Complete!',
+            style: TextStyle(
+              color: widget.accentColor,
+              fontSize: 23,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(height: 6),
           Text(
             '$score / $total correct ($percentage%)',
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 6),
           Text(
-            'MCQ: $_score / $mcqTotal    Theory: $_writtenScore / $writtenTotal',
+            'MCQ: $_score / $mcqTotal   ·   Theory: $_writtenScore / $writtenTotal',
             textAlign: TextAlign.center,
             style: const TextStyle(
-              color: Color(0xFFECEFF1),
+              color: Colors.black54,
               fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 14),
+          FilledButton.icon(
+            onPressed: () => Navigator.pop(context),
+            style: FilledButton.styleFrom(
+              backgroundColor: widget.accentColor,
+              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            icon: const Icon(Icons.menu_book_rounded),
+            label: const Text(
+              'BACK TO STORIES',
+              style: TextStyle(fontWeight: FontWeight.w800),
             ),
           ),
         ],

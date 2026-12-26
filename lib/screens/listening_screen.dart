@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/beginner_listening_data.dart';
 import '../progress_service.dart';
 import '../services/british_voice_service.dart';
+import '../widgets/quest_list_components.dart';
 
 const _listeningColor = Color(0xFF2A9D8F);
 
@@ -43,38 +44,58 @@ class ListeningScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: accentColor,
         foregroundColor: Colors.white,
-        title: Text(title),
+        elevation: 0,
+        title: Text(
+          title,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          Text(
-            'Choose a listening exercise, $username',
-            style: TextStyle(
-              color: accentColor,
-              fontSize: 25,
-              fontWeight: FontWeight.bold,
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              accentColor.withValues(alpha: 0.12),
+              backgroundColor,
+              backgroundColor,
+            ],
+          ),
+        ),
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            QuestHeroBanner(
+              accentColor: accentColor,
+              eyebrow: 'Listening Quest',
+              title: 'Tune in, $username!',
+              subtitle: description,
+              badgeIcon: Icons.headphones_rounded,
+              pills: const [
+                QuestHeroPill(icon: Icons.volume_up_rounded, label: 'Audio Story'),
+                QuestHeroPill(icon: Icons.star_rounded, label: 'Earn Stars'),
+              ],
             ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            description,
-            style: const TextStyle(fontSize: 16, color: Colors.black54),
-          ),
-          const SizedBox(height: 20),
-          ...List.generate(exercises.length, (index) {
-            final exerciseNumber = index + 1;
-            final difficulty = _difficultyLabel(index, exercises.length);
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: SizedBox(
-                height: 66,
-                child: ElevatedButton.icon(
-                  onPressed: () => Navigator.push(
+            const SizedBox(height: 18),
+            ...List.generate(exercises.length, (index) {
+              final exerciseNumber = index + 1;
+              final difficulty = _difficultyLabel(index, exercises.length);
+              final diffColor = questDifficultyColor(index, exercises.length);
+              final ex = exercises[index];
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: QuestSessionCard(
+                  accentColor: accentColor,
+                  difficultyColor: diffColor,
+                  difficultyLabel: difficulty,
+                  stageNumber: exerciseNumber,
+                  title: 'Listening Exercise $exerciseNumber',
+                  metaText: ex.title,
+                  onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(
                       builder: (_) => ListeningExerciseScreen(
-                        exercise: exercises[index],
+                        exercise: ex,
                         username: username,
                         exerciseNumber: exerciseNumber,
                         keyStage: keyStage,
@@ -84,26 +105,11 @@ class ListeningScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  icon: const Icon(Icons.headphones_rounded),
-                  label: Text(
-                    'Exercise $exerciseNumber  ·  $difficulty',
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: accentColor,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
                 ),
-              ),
-            );
-          }),
-        ],
+              );
+            }),
+          ],
+        ),
       ),
     );
   }
@@ -262,79 +268,203 @@ class _ListeningExerciseScreenState extends State<ListeningExerciseScreen> {
       appBar: AppBar(
         backgroundColor: widget.accentColor,
         foregroundColor: Colors.white,
-        title: Text('${widget.title} | Exercise ${widget.exerciseNumber}'),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          _buildPassageCard(exercise),
-          const SizedBox(height: 20),
-          Text(
-            'Multiple-choice questions',
-            style: TextStyle(
-              color: widget.accentColor,
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 10),
-          ...List.generate(exercise.questions.length, (index) {
-            return _buildQuestion(index, exercise.questions[index]);
-          }),
-          const SizedBox(height: 14),
-          Text(
-            'Written questions',
-            style: TextStyle(
-              color: widget.accentColor,
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 10),
-          ...List.generate(exercise.responseQuestions.length, (index) {
-            return _buildResponseQuestion(
-              index,
-              exercise.responseQuestions[index],
-            );
-          }),
-          const SizedBox(height: 8),
-          if (!_submitted)
-            SizedBox(
-              height: 54,
-              child: ElevatedButton.icon(
-                onPressed: _submit,
-                icon: const Icon(Icons.check_circle_outline_rounded),
-                label: const Text(
-                  'SUBMIT EXERCISE',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+        elevation: 0,
+        title: Text(
+          'Exercise ${widget.exerciseNumber}',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
                 ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: widget.accentColor,
-                  foregroundColor: Colors.white,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.22),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  '${_selectedAnswers.where((a) => a != null).length}/${exercise.questions.length}',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                  ),
                 ),
               ),
-            )
-          else
-            _buildResult(),
-          const SizedBox(height: 24),
+            ),
+          ),
         ],
+      ),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              widget.accentColor.withValues(alpha: 0.12),
+              widget.backgroundColor,
+              widget.backgroundColor,
+            ],
+          ),
+        ),
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            _buildPassageCard(exercise),
+            const SizedBox(height: 20),
+            Text(
+              'Multiple-choice questions',
+              style: TextStyle(
+                color: widget.accentColor,
+                fontSize: 20,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            const SizedBox(height: 10),
+            ...List.generate(exercise.questions.length, (index) {
+              return _buildQuestion(index, exercise.questions[index]);
+            }),
+            const SizedBox(height: 14),
+            Text(
+              'Written questions',
+              style: TextStyle(
+                color: widget.accentColor,
+                fontSize: 20,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            const SizedBox(height: 10),
+            ...List.generate(exercise.responseQuestions.length, (index) {
+              return _buildResponseQuestion(
+                index,
+                exercise.responseQuestions[index],
+              );
+            }),
+            const SizedBox(height: 14),
+            if (!_submitted)
+              SizedBox(
+                height: 56,
+                child: ElevatedButton.icon(
+                  onPressed: _submit,
+                  icon: const Icon(Icons.check_circle_rounded),
+                  label: const Text(
+                    'SUBMIT EXERCISE',
+                    style: TextStyle(
+                      fontSize: 16.5,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: widget.accentColor,
+                    foregroundColor: Colors.white,
+                    elevation: 4,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                  ),
+                ),
+              )
+            else
+              _buildResult(),
+            const SizedBox(height: 24),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildPassageCard(ListeningExercise exercise) {
-    return Card(
-      elevation: 2,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 28),
-        child: Center(
-          child: IconButton(
-            onPressed: () => _speak(exercise.passage),
-            icon: const Icon(Icons.volume_up_rounded),
-            iconSize: 64,
-            color: widget.accentColor,
-            tooltip: 'Replay passage',
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: widget.accentColor.withValues(alpha: 0.20),
+          width: 1.5,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: widget.accentColor.withValues(alpha: 0.14),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
           ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        child: Column(
+          children: [
+            GestureDetector(
+              onTap: () => _speak(exercise.passage),
+              child: Container(
+                width: 82,
+                height: 82,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      widget.accentColor,
+                      Color.lerp(widget.accentColor, Colors.tealAccent, 0.25) ??
+                          widget.accentColor,
+                    ],
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: widget.accentColor.withValues(alpha: 0.35),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.volume_up_rounded,
+                  size: 42,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              exercise.title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.w900,
+                color: Color(0xFF222222),
+              ),
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'Tap to listen carefully to the audio passage.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13.5, color: Colors.black54),
+            ),
+            const SizedBox(height: 14),
+            FilledButton.icon(
+              onPressed: () => _speak(exercise.passage),
+              icon: const Icon(Icons.play_arrow_rounded),
+              label: const Text(
+                'PLAY PASSAGE',
+                style: TextStyle(fontWeight: FontWeight.w800),
+              ),
+              style: FilledButton.styleFrom(
+                backgroundColor: widget.accentColor,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 22,
+                  vertical: 12,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -560,34 +690,91 @@ class _ListeningExerciseScreenState extends State<ListeningExerciseScreen> {
         widget.exercise.questions.length +
         widget.exercise.responseQuestions.length;
     final percentage = (_score / total * 100).round();
+    final stars = percentage == 100
+        ? 3
+        : percentage >= 70
+        ? 2
+        : _score > 0
+        ? 1
+        : 0;
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border.all(color: widget.accentColor, width: 2),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: widget.accentColor.withValues(alpha: 0.14),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
       child: Column(
         children: [
-          const Icon(Icons.emoji_events_rounded, color: Colors.amber, size: 52),
-          const SizedBox(height: 8),
-          Text(
-            'Exercise Result',
-            style: TextStyle(
-              color: widget.accentColor,
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
+          Container(
+            width: 82,
+            height: 82,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.amber.withValues(alpha: 0.18),
+            ),
+            child: Icon(
+              Icons.emoji_events_rounded,
+              color: Colors.amber.shade700,
+              size: 50,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(
+              3,
+              (i) => Icon(
+                i < stars ? Icons.star_rounded : Icons.star_border_rounded,
+                color: i < stars ? Colors.amber.shade600 : Colors.grey.shade300,
+                size: i == 1 ? 36 : 28,
+              ),
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            '$_score / $total correct ($percentage%)',
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            percentage >= 70 ? 'Super Listening!' : 'Exercise Complete!',
+            style: TextStyle(
+              color: widget.accentColor,
+              fontSize: 23,
+              fontWeight: FontWeight.w900,
+            ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Text(
-            'MCQ: $_multipleChoiceScore / ${widget.exercise.questions.length}    Theory: $_writtenScore / ${widget.exercise.responseQuestions.length}',
-            style: TextStyle(color: Colors.black54),
+            '$_score / $total correct ($percentage%)',
+            style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'MCQ: $_multipleChoiceScore / ${widget.exercise.questions.length}   ·   Theory: $_writtenScore / ${widget.exercise.responseQuestions.length}',
+            style: const TextStyle(
+              color: Colors.black54,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 14),
+          FilledButton.icon(
+            onPressed: () => Navigator.pop(context),
+            style: FilledButton.styleFrom(
+              backgroundColor: widget.accentColor,
+              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            icon: const Icon(Icons.headphones_rounded),
+            label: const Text(
+              'BACK TO EXERCISES',
+              style: TextStyle(fontWeight: FontWeight.w800),
+            ),
           ),
         ],
       ),

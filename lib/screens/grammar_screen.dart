@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 import '../data/beginner_grammar_data.dart';
 import '../progress_service.dart';
+import '../widgets/quest_list_components.dart';
 
 const _grammarColor = Color(0xFFE09F3E);
 
@@ -46,34 +47,55 @@ class _GrammarScreenState extends State<GrammarScreen> {
       appBar: AppBar(
         backgroundColor: widget.accentColor,
         foregroundColor: Colors.white,
-        title: Text(widget.title),
+        elevation: 0,
+        title: Text(
+          widget.title,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          Text(
-            'Choose a grammar test, ${widget.username}',
-            style: TextStyle(
-              color: widget.accentColor,
-              fontSize: 26,
-              fontWeight: FontWeight.bold,
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              widget.accentColor.withValues(alpha: 0.12),
+              widget.backgroundColor,
+              widget.backgroundColor,
+            ],
+          ),
+        ),
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            QuestHeroBanner(
+              accentColor: widget.accentColor,
+              eyebrow: 'Timed Grammar Quest',
+              title: 'Ready, ${widget.username}?',
+              subtitle: widget.description,
+              badgeIcon: Icons.edit_note_rounded,
+              pills: const [
+                QuestHeroPill(icon: Icons.timer_rounded, label: 'Timed Tests'),
+                QuestHeroPill(icon: Icons.trending_up_rounded, label: 'Level Up'),
+              ],
             ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            widget.description,
-            style: TextStyle(fontSize: 16, color: Colors.black54),
-          ),
-          const SizedBox(height: 20),
-          ...List.generate(widget.tests.length, (index) {
-            final testNumber = index + 1;
-            final difficulty = _difficultyLabel(index, widget.tests.length);
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: SizedBox(
-                height: 62,
-                child: ElevatedButton.icon(
-                  onPressed: () => Navigator.push(
+            const SizedBox(height: 18),
+            ...List.generate(widget.tests.length, (index) {
+              final testNumber = index + 1;
+              final difficulty = _difficultyLabel(index, widget.tests.length);
+              final diffColor =
+                  questDifficultyColor(index, widget.tests.length);
+              final qCount = widget.tests[index].length;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: QuestSessionCard(
+                  accentColor: widget.accentColor,
+                  difficultyColor: diffColor,
+                  difficultyLabel: difficulty,
+                  stageNumber: testNumber,
+                  title: 'Grammar Test $testNumber',
+                  metaText: '$qCount questions',
+                  onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(
                       builder: (_) => GrammarTestScreen(
@@ -87,26 +109,11 @@ class _GrammarScreenState extends State<GrammarScreen> {
                       ),
                     ),
                   ),
-                  icon: const Icon(Icons.quiz_rounded),
-                  label: Text(
-                    'Test $testNumber  ·  $difficulty',
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: widget.accentColor,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
                 ),
-              ),
-            );
-          }),
-        ],
+              );
+            }),
+          ],
+        ),
       ),
     );
   }
@@ -229,78 +236,171 @@ class _GrammarTestScreenState extends State<GrammarTestScreen> {
       appBar: AppBar(
         backgroundColor: widget.accentColor,
         foregroundColor: Colors.white,
-        title: Text(widget.title),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          Text(
-            'Grammar Test ${widget.testNumber}, ${widget.username}',
-            style: TextStyle(
-              color: widget.accentColor,
-              fontSize: 26,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+        elevation: 0,
+        title: Text(
+          widget.title,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        actions: [
           if (!_submitted)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Container(
-                margin: const EdgeInsets.only(top: 8),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: _secondsRemaining <= 60
-                      ? Colors.red.shade100
-                      : widget.accentColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  _secondsRemaining == 0
-                      ? 'Time ended'
-                      : 'Time remaining: $_timeText',
-                  style: TextStyle(
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: Center(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
                     color: _secondsRemaining <= 60
-                        ? Colors.red.shade700
-                        : widget.accentColor,
-                    fontWeight: FontWeight.bold,
+                        ? Colors.red.shade600
+                        : Colors.white.withValues(alpha: 0.22),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.timer_rounded, size: 15),
+                      const SizedBox(width: 4),
+                      Text(
+                        _timeText,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
             ),
-          const SizedBox(height: 8),
-          const Text(
-            'Choose the best answer for each question.',
-            style: TextStyle(fontSize: 16, color: Colors.black54),
-          ),
-          const SizedBox(height: 20),
-          ...List.generate(
-            _questions.length,
-            (index) => _buildQuestion(index, _questions[index]),
-          ),
-          const SizedBox(height: 8),
-          if (!_submitted)
-            SizedBox(
-              height: 54,
-              child: ElevatedButton.icon(
-                onPressed: _submit,
-                icon: const Icon(Icons.check_circle_outline_rounded),
-                label: const Text(
-                  'SUBMIT EXERCISE',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: widget.accentColor,
-                  foregroundColor: Colors.white,
-                ),
-              ),
-            )
-          else
-            _buildResult(),
-          const SizedBox(height: 24),
         ],
+      ),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              widget.accentColor.withValues(alpha: 0.12),
+              widget.backgroundColor,
+              widget.backgroundColor,
+            ],
+          ),
+        ),
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: widget.accentColor.withValues(alpha: 0.20),
+                  width: 1.5,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: widget.accentColor.withValues(alpha: 0.08),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Grammar Test ${widget.testNumber}',
+                          style: TextStyle(
+                            color: widget.accentColor,
+                            fontSize: 21,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: widget.accentColor.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Text(
+                          '${_selectedAnswers.where((a) => a != null).length}/${_questions.length}',
+                          style: TextStyle(
+                            color: widget.accentColor,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Choose the best answer for each question.',
+                    style: TextStyle(fontSize: 14, color: Colors.black54),
+                  ),
+                  const SizedBox(height: 10),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: LinearProgressIndicator(
+                      value: _questions.isEmpty
+                          ? 0
+                          : _selectedAnswers.where((a) => a != null).length /
+                                _questions.length,
+                      minHeight: 9,
+                      color: widget.accentColor,
+                      backgroundColor: widget.accentColor.withValues(
+                        alpha: 0.14,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+            ...List.generate(
+              _questions.length,
+              (index) => _buildQuestion(index, _questions[index]),
+            ),
+            const SizedBox(height: 8),
+            if (!_submitted)
+              SizedBox(
+                height: 56,
+                child: ElevatedButton.icon(
+                  onPressed: _submit,
+                  icon: const Icon(Icons.check_circle_rounded),
+                  label: const Text(
+                    'SUBMIT EXERCISE',
+                    style: TextStyle(
+                      fontSize: 16.5,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: widget.accentColor,
+                    foregroundColor: Colors.white,
+                    elevation: 4,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                  ),
+                ),
+              )
+            else
+              _buildResult(),
+            const SizedBox(height: 24),
+          ],
+        ),
       ),
     );
   }
@@ -369,36 +469,84 @@ class _GrammarTestScreenState extends State<GrammarTestScreen> {
 
   Widget _buildResult() {
     final percentage = (_score / _questions.length * 100).round();
+    final stars = percentage == 100
+        ? 3
+        : percentage >= 70
+        ? 2
+        : _score > 0
+        ? 1
+        : 0;
 
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border.all(color: widget.accentColor, width: 2),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: widget.accentColor.withValues(alpha: 0.14),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
       child: Column(
         children: [
-          const Icon(Icons.emoji_events_rounded, color: Colors.amber, size: 52),
-          const SizedBox(height: 8),
-          Text(
-            'Exercise Result',
-            style: TextStyle(
-              color: widget.accentColor,
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
+          Container(
+            width: 82,
+            height: 82,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.amber.withValues(alpha: 0.18),
+            ),
+            child: Icon(
+              Icons.emoji_events_rounded,
+              color: Colors.amber.shade700,
+              size: 50,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(
+              3,
+              (i) => Icon(
+                i < stars ? Icons.star_rounded : Icons.star_border_rounded,
+                color: i < stars ? Colors.amber.shade600 : Colors.grey.shade300,
+                size: i == 1 ? 36 : 28,
+              ),
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            '$_score / ${_questions.length} correct ($percentage%)',
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            percentage >= 70 ? 'Awesome Grammar!' : 'Exercise Complete!',
+            style: TextStyle(
+              color: widget.accentColor,
+              fontSize: 23,
+              fontWeight: FontWeight.w900,
+            ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Text(
-            'MCQ: $_score / ${_questions.length}',
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontWeight: FontWeight.w600),
+            '$_score / ${_questions.length} correct ($percentage%)',
+            style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 14),
+          FilledButton.icon(
+            onPressed: () => Navigator.pop(context),
+            style: FilledButton.styleFrom(
+              backgroundColor: widget.accentColor,
+              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            icon: const Icon(Icons.map_rounded),
+            label: const Text(
+              'BACK TO TESTS',
+              style: TextStyle(fontWeight: FontWeight.w800),
+            ),
           ),
         ],
       ),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../progress_service.dart';
+import '../services/player_profile_service.dart';
+import '../widgets/quest_list_components.dart';
 
 class ProgressScreen extends StatefulWidget {
   final String username;
@@ -18,6 +20,12 @@ class ProgressScreen extends StatefulWidget {
 
 class _ProgressScreenState extends State<ProgressScreen> {
   late Future<List<ProgressRecord>> _history;
+  PlayerProfile _profile = const PlayerProfile(
+    totalStars: 0,
+    bestStreak: 0,
+    avatar: '🦉',
+    unlockedBadgeIds: [],
+  );
 
   bool get _isKeyStage2 => widget.keyStage == 'KS2';
   bool get _isAdvanced => widget.keyStage == 'ADVANCED';
@@ -41,6 +49,13 @@ class _ProgressScreenState extends State<ProgressScreen> {
   void initState() {
     super.initState();
     _history = ProgressService.load(widget.username);
+    _loadProfile();
+  }
+
+  Future<void> _loadProfile() async {
+    final loaded = await PlayerProfileService.load(widget.username);
+    if (!mounted) return;
+    setState(() => _profile = loaded);
   }
 
   @override
@@ -50,63 +65,87 @@ class _ProgressScreenState extends State<ProgressScreen> {
       appBar: AppBar(
         backgroundColor: _accentColor,
         foregroundColor: Colors.white,
-        title: Text('$_stageName Progress'),
+        elevation: 0,
+        title: Text(
+          '$_stageName Progress',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
       ),
-      body: FutureBuilder<List<ProgressRecord>>(
-        future: _history,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final records = (snapshot.data ?? [])
-              .where(_belongsToThisStage)
-              .toList();
-          return RefreshIndicator(
-            onRefresh: () async {
-              setState(() => _history = ProgressService.load(widget.username));
-              await _history;
-            },
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(20),
-              children: [
-                Text(
-                  'Keep growing, ${widget.username}!',
-                  style: TextStyle(
-                    color: _accentColor,
-                    fontSize: 26,
-                    fontWeight: FontWeight.bold,
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              _accentColor.withValues(alpha: 0.12),
+              _pageColor,
+              _pageColor,
+            ],
+          ),
+        ),
+        child: FutureBuilder<List<ProgressRecord>>(
+          future: _history,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final records = (snapshot.data ?? [])
+                .where(_belongsToThisStage)
+                .toList();
+            return RefreshIndicator(
+              onRefresh: () async {
+                setState(() => _history = ProgressService.load(widget.username));
+                await Future.wait([_history, _loadProfile()]);
+              },
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(20),
+                children: [
+                  QuestHeroBanner(
+                    accentColor: _accentColor,
+                    eyebrow: '${_profile.rank.emoji} ${_profile.rank.title}',
+                    title: 'Keep growing, ${widget.username}!',
+                    subtitle:
+                        '${_profile.totalStars} stars · ${_profile.unlockedBadgeIds.length}/${PlayerProfileService.allBadges.length} badges unlocked',
+                    badgeIcon: Icons.workspace_premium_rounded,
+                    pills: [
+                      QuestHeroPill(
+                        icon: Icons.star_rounded,
+                        label: '${_profile.totalStars} Stars',
+                      ),
+                      QuestHeroPill(
+                        icon: Icons.whatshot_rounded,
+                        label: 'Best streak ${_profile.bestStreak}',
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Your $_stageName activities, scores and awards appear here.',
-                  style: const TextStyle(fontSize: 16, color: Colors.black54),
-                ),
-                const SizedBox(height: 20),
-                _buildSummary(records),
-                const SizedBox(height: 20),
-                _buildAwards(records),
-                const SizedBox(height: 20),
-                _buildProgressChart(records),
-                const SizedBox(height: 20),
-                Text(
-                  'Recent activity',
-                  style: TextStyle(
-                    color: _accentColor,
-                    fontSize: 21,
-                    fontWeight: FontWeight.bold,
+                  const SizedBox(height: 16),
+                  _buildBadgeShelf(),
+                  const SizedBox(height: 18),
+                  _buildSummary(records),
+                  const SizedBox(height: 20),
+                  _buildAwards(records),
+                  const SizedBox(height: 20),
+                  _buildProgressChart(records),
+                  const SizedBox(height: 20),
+                  Text(
+                    'Recent activity',
+                    style: TextStyle(
+                      color: _accentColor,
+                      fontSize: 21,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 10),
-                if (records.isEmpty)
-                  _buildEmptyState()
-                else
-                  ...records.take(20).map(_buildRecord),
-              ],
-            ),
-          );
-        },
+                  const SizedBox(height: 10),
+                  if (records.isEmpty)
+                    _buildEmptyState()
+                  else
+                    ...records.take(20).map(_buildRecord),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -123,6 +162,88 @@ class _ProgressScreenState extends State<ProgressScreen> {
         (!record.section.startsWith('KS2') &&
             record.section != 'ADVANCED' &&
             !record.section.startsWith('Advanced '));
+  }
+
+  Widget _buildBadgeShelf() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: _accentColor.withValues(alpha: 0.18),
+          width: 1.4,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: _accentColor.withValues(alpha: 0.08),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(_profile.avatar, style: const TextStyle(fontSize: 22)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Your Badges',
+                  style: TextStyle(
+                    color: _accentColor,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+              Text(
+                '${_profile.unlockedBadgeIds.length}/${PlayerProfileService.allBadges.length}',
+                style: TextStyle(
+                  color: _accentColor,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: PlayerProfileService.allBadges.map((b) {
+              final unlocked = _profile.unlockedBadgeIds.contains(b.id);
+              return Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: unlocked
+                      ? _accentColor.withValues(alpha: 0.12)
+                      : Colors.grey.shade100,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: unlocked
+                        ? _accentColor.withValues(alpha: 0.45)
+                        : Colors.grey.shade300,
+                  ),
+                ),
+                child: Text(
+                  '${unlocked ? b.emoji : '🔒'} ${b.title}',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: unlocked ? _accentColor : Colors.grey.shade500,
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildSummary(List<ProgressRecord> records) {

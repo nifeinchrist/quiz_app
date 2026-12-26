@@ -51,12 +51,9 @@ class WelcomeScreen extends StatelessWidget {
 
                 const Spacer(),
 
-                // Star Icon
                 Container(
-                  padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
-                    shape: BoxShape.circle,
+                    borderRadius: BorderRadius.circular(28),
                     boxShadow: const [
                       BoxShadow(
                         color: Colors.black26,
@@ -65,10 +62,15 @@ class WelcomeScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  child: const Icon(
-                    Icons.auto_awesome,
-                    size: 80,
-                    color: Colors.amberAccent,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(28),
+                    child: Image.asset(
+                      'assets/English Quiz Class App Icon.png',
+                      width: 160,
+                      height: 160,
+                      fit: BoxFit.cover,
+                      semanticLabel: 'English Quiz Class app logo',
+                    ),
                   ),
                 ),
 

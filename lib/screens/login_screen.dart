@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../app_theme.dart';
+import '../services/player_profile_service.dart';
 import 'beginner_screen.dart';
 import 'intermediate_screen.dart';
 import 'advanced_screen.dart';
@@ -17,6 +18,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   final _nameController = TextEditingController();
   String? _selectedKeyStage;
+  String _selectedAvatar = PlayerProfileService.availableAvatars.first;
 
   bool _isLoading = false;
 
@@ -40,9 +42,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
     final name = _nameController.text.trim();
 
-    // Save username and selected key stage.
+    // Save username, avatar, and selected key stage.
     await prefs.setString('username', name);
     await prefs.setString('key_stage', _selectedKeyStage!);
+    await PlayerProfileService.saveAvatar(name, _selectedAvatar);
 
     if (!mounted) return;
 
@@ -81,12 +84,9 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Logo
                   Container(
-                    padding: const EdgeInsets.all(22),
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
+                      borderRadius: BorderRadius.circular(24),
                       boxShadow: [
                         BoxShadow(
                           color: AppTheme.darkOrange.withValues(alpha: 0.2),
@@ -95,10 +95,15 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ],
                     ),
-                    child: const Icon(
-                      Icons.auto_awesome,
-                      size: 70,
-                      color: AppTheme.lemonGreen,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(24),
+                      child: Image.asset(
+                        'assets/English Quiz Class App Icon.png',
+                        width: 140,
+                        height: 140,
+                        fit: BoxFit.cover,
+                        semanticLabel: 'English Quiz Class app logo',
+                      ),
                     ),
                   ),
 
@@ -196,6 +201,63 @@ class _LoginScreenState extends State<LoginScreen> {
 
                               return null;
                             },
+                          ),
+
+                          const SizedBox(height: 20),
+
+                          const Text(
+                            'Pick your mascot',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF2D3142),
+                            ),
+                          ),
+
+                          const SizedBox(height: 10),
+
+                          SizedBox(
+                            height: 54,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount:
+                                  PlayerProfileService.availableAvatars.length,
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(width: 8),
+                              itemBuilder: (context, index) {
+                                final emoji = PlayerProfileService
+                                    .availableAvatars[index];
+                                final selected = emoji == _selectedAvatar;
+                                return GestureDetector(
+                                  onTap: () =>
+                                      setState(() => _selectedAvatar = emoji),
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 180),
+                                    width: 52,
+                                    height: 52,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: selected
+                                          ? AppTheme.primaryOrange.withValues(
+                                              alpha: 0.18,
+                                            )
+                                          : AppTheme.veryLightOrange,
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: Border.all(
+                                        color: selected
+                                            ? AppTheme.darkOrange
+                                            : AppTheme.lightOrange,
+                                        width: selected ? 2.4 : 1.2,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      emoji,
+                                      style: const TextStyle(fontSize: 26),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
                           ),
 
                           const SizedBox(height: 24),
